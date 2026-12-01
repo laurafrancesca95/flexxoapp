@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Montageproject } from "../src/core/data/exports";
 import { STANDAARD_FASEN, nieuweInzet, type TeamWeek } from "../src/modules/montageplanning/model";
 import { maakPublicatie, weekInhoud } from "../src/modules/montageplanning/publicatie";
-import { controleer, duur, leegBlok, totalen, vulVooraf } from "../src/modules/montage/urenbriefje";
+import { controleer, duur, leegBlok, totalen, vulVooraf } from "../src/modules/monteur/urenbriefje";
 
 const project = (x: Partial<Montageproject> = {}): Montageproject => ({
   projectnummer: "PRJ-0001", omschrijving: "Dak", soort: "Nieuwbouw", klant: "Testklant", land: "DE", plaats: "Teststadt",

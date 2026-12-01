@@ -50,7 +50,7 @@ export const EXPORTS: Record<ExportId, ExportSpec> = {
     label: "Projecten",
     fileName: "Bemet_Projecten.xlsx",
     description: "Alle lopende projecten met status, data en voorcalculatie-uren (VC-uren).",
-    usedBy: ["Montageplanning", "Montage", "Logistiek", "Productie", "Productieplanning"],
+    usedBy: ["Montageplanning", "Monteur", "Logistiek", "Productie", "Productieplanning"],
     columns: [
       { key: "projectnummer", header: "Projectnummer", type: "text", required: true, description: "Uniek projectnummer", example: "PRJ-0241" },
       { key: "omschrijving", header: "Omschrijving", type: "text", required: true, description: "Korte projectomschrijving", example: "Pompskid 2x 15 kW" },
@@ -75,7 +75,7 @@ export const EXPORTS: Record<ExportId, ExportSpec> = {
     label: "Medewerkers",
     fileName: "Bemet_Medewerkers.xlsx",
     description: "Personeel met afdeling, functie, manager en werkplek.",
-    usedBy: ["Collega", "Montageplanning", "Productieplanning"],
+    usedBy: ["Medewerker", "Montageplanning", "Productieplanning"],
     columns: [
       { key: "personeelsnummer", header: "Personeelsnummer", type: "text", required: true, description: "Uniek personeelsnummer", example: "1007" },
       { key: "voornaam", header: "Voornaam", type: "text", required: true, description: "Voornaam", example: "Daan" },
@@ -95,7 +95,7 @@ export const EXPORTS: Record<ExportId, ExportSpec> = {
     label: "Verlofsaldo",
     fileName: "Bemet_Verlofsaldo.xlsx",
     description: "Verlofrecht en -opname (vakantie, ADV en TVT) per medewerker voor het lopende jaar.",
-    usedBy: ["Collega"],
+    usedBy: ["Medewerker"],
     columns: [
       { key: "personeelsnummer", header: "Personeelsnummer", type: "text", required: true, description: "Koppeling met Medewerkers", example: "1007" },
       { key: "jaar", header: "Jaar", type: "number", required: true, description: "Kalenderjaar", example: "2026" },
@@ -132,7 +132,7 @@ export const EXPORTS: Record<ExportId, ExportSpec> = {
     label: "Calculatieregels",
     fileName: "Bemet_Calculatieregels.xlsx",
     description: "Calculatiedetails per project: materiaal, equipment en colli met gewicht en afmeting.",
-    usedBy: ["Montage", "Montageplanning", "Logistiek"],
+    usedBy: ["Monteur", "Montageplanning", "Logistiek"],
     columns: [
       { key: "projectnummer", header: "Projectnummer", type: "text", required: true, description: "Koppeling met Projecten", example: "PRJ-0241" },
       { key: "regel", header: "Regel", type: "number", required: true, description: "Regelnummer", example: "3" },
@@ -152,7 +152,7 @@ export const EXPORTS: Record<ExportId, ExportSpec> = {
     label: "Montageprojecten",
     fileName: "Bemet_Montageprojecten.xlsx",
     description: "Eén regel per montageproject: gewenste startdatum op locatie en de voorcalculatie voor werkuren en reisuren.",
-    usedBy: ["Montageplanning", "Montage"],
+    usedBy: ["Montageplanning", "Monteur"],
     columns: [
       { key: "projectnummer", header: "Projectnummer", type: "text", required: true, description: "Uniek projectnummer", example: "PRJ-0412" },
       { key: "omschrijving", header: "Omschrijving", type: "text", required: true, description: "Wat er gemonteerd wordt (product en maat)", example: "Dak Ø22,5 m x 6,0 m" },

@@ -29,7 +29,7 @@ function previewFor(id: ModuleId, user: AppUser, data: DataSnapshot): Preview {
           { key: "vcUrenMontage", label: "VC-uren", numeric: true, render: (r) => uren(r.vcUrenMontage as number) }],
         rows: P(projecten.filter((p) => p.status === "Te plannen" && (p.vcUrenMontage ?? 0) > 0).sort((a, b) => +(a.montageStart ?? 0) - +(b.montageStart ?? 0)).slice(0, 8), "projectnummer"),
       };
-    case "montage":
+    case "monteur":
       return {
         title: "Projecten in montage",
         subtitle: "Straks staat hier jouw weekplanning met de actieve order bovenaan",
@@ -67,7 +67,7 @@ function previewFor(id: ModuleId, user: AppUser, data: DataSnapshot): Preview {
           { key: "vcUren", label: "VC-uren", numeric: true, render: (r) => uren(r.vcUren as number) }, status],
         rows: P(productieorders.filter((o) => o.status === "Te plannen").slice(0, 8), "ordernummer"),
       };
-    case "collega": {
+    case "medewerker": {
       const v = verlofsaldo.find((x) => x.personeelsnummer === user.personeelsnummer);
       return {
         title: "Jouw verlof",

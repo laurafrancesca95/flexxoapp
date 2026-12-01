@@ -1,4 +1,4 @@
-/* Module Collega (verlof) en Beheer. Telefoon-first, alleen brandbook-tokens. */
+/* Module Medewerker (verlof) en Beheer. Telefoon-first, alleen brandbook-tokens. */
 .cl { display: flex; flex-direction: column; gap: var(--space-4); max-width: 960px; }
 .cl h2, .cl h3 { margin: 0; }
 .cl-kop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }

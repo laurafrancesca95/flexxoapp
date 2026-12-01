@@ -94,3 +94,13 @@
 .ub-acties { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-2); }
 .ub-kaart { border-left-color: var(--accent); }
 .ub-kaart .mt-order-kop > .fx-icon:first-child { color: var(--accent); }
+
+/* Reis en verblijf (uit de montageplanning) */
+.mt-reis-thuis { display: flex; align-items: center; gap: var(--space-2); margin: 0; }
+.mt-reislijst { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.mt-reislijst li { display: flex; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: var(--radius-md); }
+.mt-reislijst li.is-open { border-left-color: var(--warning); }
+.mt-reislijst li > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mt-reislijst .mt-eq-status { color: var(--warning); }
+.mt-reis-icoon { color: var(--accent); flex: none; }
+.mt-bijlagen { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: 6px; }

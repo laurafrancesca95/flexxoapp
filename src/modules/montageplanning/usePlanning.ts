@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { store } from "../../core/store";
 import { STANDAARD_FASEN, type Afwezigheid, type Inzet, type TeamWeek } from "./model";
 import type { Publicatie } from "./publicatie";
+import { pasReisAan } from "./reis";
 
 const C = { inzet: "mp-inzet", teams: "mp-teams", afwezig: "mp-afwezig", instellingen: "mp-instellingen", publicaties: "mp-publicaties" } as const;
 
@@ -56,7 +57,11 @@ export function usePlanning(): Planning {
   return {
     geladen, inzet, teams, afwezig, publicaties, fasen: inst.fasen, demoGevuld: !!inst.demoGevuld,
     async bewaarInzet(x) {
-      const nieuw = lijst(x);
+      // Verschuiven de dagen, dan schuiven reis en hotel mee.
+      const nieuw = lijst(x).map((i) => {
+        const oud = inzet.find((o) => o.id === i.id);
+        return oud && oud.reizen === i.reizen && oud.hotels === i.hotels && JSON.stringify(oud.dagen) !== JSON.stringify(i.dagen) ? { ...i, ...pasReisAan(oud, i.dagen) } : i;
+      });
       for (const i of nieuw) await store.put(C.inzet, i);
       const ids = new Set(nieuw.map((i) => i.id));
       setInzet((cur) => [...cur.filter((i) => !ids.has(i.id)), ...nieuw]);

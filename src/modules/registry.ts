@@ -37,10 +37,10 @@ export const MODULES: Record<ModuleId, ModuleDef> = {
     ],
     exports: ["montageprojecten", "medewerkers", "calculatieregels"],
   },
-  montage: {
-    id: "montage",
-    label: "Montage",
-    tabLabel: "Montage",
+  monteur: {
+    id: "monteur",
+    label: "Monteur",
+    tabLabel: "Monteur",
     icon: "wrench",
     meta: "Weekplanning, klokken en formulieren",
     intro: "Alles wat een monteur op locatie nodig heeft: de eigen weekplanning, live klokken en de digitale formulieren.",
@@ -103,10 +103,10 @@ export const MODULES: Record<ModuleId, ModuleDef> = {
     ],
     exports: ["productieorders", "projecten", "medewerkers"],
   },
-  collega: {
-    id: "collega",
-    label: "Collega",
-    tabLabel: "Collega",
+  medewerker: {
+    id: "medewerker",
+    label: "Medewerker",
+    tabLabel: "Medewerker",
     icon: "users",
     meta: "Verlof en personeelsdocumenten",
     intro: "Je verlofsaldo, verlof aanvragen bij je manager en de personeels- en beleidsdocumenten op één plek.",

@@ -11,7 +11,11 @@ import { weekVanMonteur, type Publicatie } from "../montageplanning/publicatie";
 import { usePlanning } from "../montageplanning/usePlanning";
 import { useDemoPlanning } from "../montageplanning/demo";
 import { UrenbriefjeKaart, UrenbriefjePage } from "./UrenbriefjePage";
-import "./montage.css";
+import "./monteur.css";
+import { openBijlage } from "../../core/bijlagen";
+import { nachten, reisRond, reizenVoor, verblijfVan, type BijlageRef } from "../montageplanning/reis";
+import { reisSamenvatting } from "../montageplanning/ReisSectie";
+import { HotelIcoon, VervoerIcoon } from "../montageplanning/ReisIcoon";
 
 const vandaag = () => dagVan(new Date());
 const datumLang = (d: Dag) => naarDate(d).toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
@@ -28,7 +32,7 @@ function useMonteur(monteurs: Medewerker[]) {
   return { pnr, eigen: !!eigen, setGekozen };
 }
 
-export function MontagePage({ path }: { path: string }) {
+export function MonteurPage({ path }: { path: string }) {
   const { data } = useSession();
   const planning = usePlanning();
   useDemoPlanning(planning);
@@ -50,7 +54,7 @@ export function MontagePage({ path }: { path: string }) {
     </label>
   );
 
-  if (path.startsWith("/montage/uren")) {
+  if (path.startsWith("/monteur/uren")) {
     return (
       <div className="mt">
         {kiezer}
@@ -168,7 +172,7 @@ function EqLijst({ eq }: { eq: Equipment[] }) {
 function OrderKaart({ i, d, p, groot, gewijzigd }: { i: Inzet; d: Dag; p?: Montageproject; groot?: boolean; gewijzigd?: boolean }) {
   const dag = i.dagen.find((x) => x.datum === d)!;
   const eq = i.equipment.filter((e) => !e.dag || e.dag === d);
-  const open = () => navigate(`/montage/project/${encodeURIComponent(i.projectnummer)}`);
+  const open = () => navigate(`/monteur/project/${encodeURIComponent(i.projectnummer)}`);
   return (
     <button type="button" className={`mt-order ${groot ? "is-groot" : ""}`} onClick={open} aria-label={`${p?.plaats ?? i.projectnummer}, ${dag.fase}. Open orderinformatie`}>
       <div className="mt-order-kop">
@@ -182,6 +186,59 @@ function OrderKaart({ i, d, p, groot, gewijzigd }: { i: Inzet; d: Dag; p?: Monta
       {i.notitie && <span className="mt-notitie"><Icon name="info" />{i.notitie}</span>}
       <span className="caption fx-muted"><span className="fx-code">{i.projectnummer}</span>{p ? ` · ${p.klant}` : ""}</span>
     </button>
+  );
+}
+
+/** Reis en hotel zoals de planning ze heeft vastgelegd, met de boekingsbevestigingen. */
+function ReisBlok({ i, p, pnr }: { i: Inzet; p?: Montageproject; pnr?: string }) {
+  const verblijf = verblijfVan(i, p);
+  const reizen = reizenVoor(i, pnr).sort((a, b) => a.datum.localeCompare(b.datum));
+  const hotels = (i.hotels ?? []).filter((h) => !pnr || !h.monteurs.length || h.monteurs.includes(pnr));
+  if (verblijf === "Thuis" && !reizen.length) {
+    return (
+      <section className="mt-blok">
+        <h3 className="h3">Reis en verblijf</h3>
+        <p className="body mt-reis-thuis"><Icon name="home" />Elke dag heen en weer, geen hotel.</p>
+      </section>
+    );
+  }
+  return (
+    <section className="mt-blok">
+      <h3 className="h3">Reis en verblijf</h3>
+      <ul className="mt-reislijst">
+        {reizen.map((r) => (
+          <li key={r.id} className={reisRond(r) ? "is-ok" : "is-open"}>
+            <span className="mt-reis-icoon"><VervoerIcoon vervoer={r.vervoer} /></span>
+            <div>
+              <b>{r.soort} · {reisSamenvatting(r)}</b>
+              {(r.route || r.details) && <div className="body-sm">{[r.route, r.details].filter(Boolean).join(" · ")}</div>}
+              {!reisRond(r) && <div className="caption mt-eq-status">Nog niet geboekt</div>}
+              <BijlageKnoppen lijst={r.bijlagen} />
+            </div>
+          </li>
+        ))}
+        {verblijf === "Hotel" && hotels.map((h) => (
+          <li key={h.id} className={h.geboekt ? "is-ok" : "is-open"}>
+            <span className="mt-reis-icoon"><HotelIcoon /></span>
+            <div>
+              <b>{h.naam || "Hotel"} · {datumLang(h.vanaf)} tot {datumLang(h.tot)} ({nachten(h).length} {nachten(h).length === 1 ? "nacht" : "nachten"})</b>
+              {h.adres && <div className="body-sm">{h.adres}</div>}
+              {!h.geboekt && <div className="caption mt-eq-status">Nog niet geboekt</div>}
+              <BijlageKnoppen lijst={h.bijlagen} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function BijlageKnoppen({ lijst }: { lijst: BijlageRef[] }) {
+  if (!lijst.length) return null;
+  return (
+    <div className="mt-bijlagen">
+      {lijst.map((b) => <Button key={b.id} size="sm" variant="secondary" icon="file" onClick={() => openBijlage(b.id)}>{b.naam}</Button>)}
+    </div>
   );
 }
 
@@ -207,7 +264,7 @@ function ProjectDetail({ p, nr, pnr, publicaties, mensen }: { p?: Montageproject
   return (
     <div className="mt">
       <div>
-        <Button variant="quiet" onClick={() => (history.length > 1 ? history.back() : navigate("/montage"))}><span className="mt-terug"><Icon name="chevron-right" /></span>Terug naar mijn week</Button>
+        <Button variant="quiet" onClick={() => (history.length > 1 ? history.back() : navigate("/monteur"))}><span className="mt-terug"><Icon name="chevron-right" /></span>Terug naar mijn week</Button>
       </div>
       {!p ? (
         <Alert tone="warning" title="Project niet gevonden">{nr} staat niet (meer) in de export Montageprojecten.</Alert>
@@ -246,6 +303,8 @@ function ProjectDetail({ p, nr, pnr, publicaties, mensen }: { p?: Montageproject
               {notities.map((n) => <p key={n} className="body">{n}</p>)}
             </section>
           )}
+
+          {laatste && <ReisBlok i={laatste.i} p={p} pnr={eigen.length ? pnr : undefined} />}
 
           <section className="mt-blok">
             <h3 className="h3">Planning</h3>

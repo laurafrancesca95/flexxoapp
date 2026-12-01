@@ -3,10 +3,10 @@
 import { useMemo, useState } from "react";
 import { Alert, Button, StatTile } from "../brand";
 import { useSession } from "../app/session";
-import { kandidaatManagers, type ManagerKoppeling } from "../modules/collega/verlof";
-import { useVerlof } from "../modules/collega/useVerlof";
-import { naamVan } from "../modules/collega/CollegaPage";
-import "../modules/collega/collega.css";
+import { kandidaatManagers, type ManagerKoppeling } from "../modules/medewerker/verlof";
+import { useVerlof } from "../modules/medewerker/useVerlof";
+import { naamVan } from "../modules/medewerker/MedewerkerPage";
+import "../modules/medewerker/medewerker.css";
 
 export function Beheer() {
   const { data, user } = useSession();

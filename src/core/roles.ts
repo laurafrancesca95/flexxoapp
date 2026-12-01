@@ -14,11 +14,11 @@ export type RoleId =
 
 export type ModuleId =
   | "montageplanning"
-  | "montage"
+  | "monteur"
   | "logistiek"
   | "productie"
   | "productieplanning"
-  | "collega";
+  | "medewerker";
 
 export interface RoleDef {
   id: RoleId;
@@ -34,13 +34,13 @@ export interface RoleDef {
 }
 
 export const ROLES: RoleDef[] = [
-  { id: "monteur", label: "Monteur", description: "Weekplanning, klokken en formulieren op locatie", icon: "wrench", modules: ["montage", "collega"], device: "tablet", demoFuncties: ["Monteur", "Hoofdmonteur"] },
-  { id: "montageplanner", label: "Montageplanner", description: "Projecten en monteurs inplannen", icon: "calendar", modules: ["montageplanning", "montage", "logistiek", "collega"], device: "desktop", demoFuncties: ["Montageplanner"] },
-  { id: "productie", label: "Productiemedewerker", description: "Orders op je werkplek en de controlelijst", icon: "factory", modules: ["productie", "collega"], device: "tablet", demoFuncties: ["Lasser", "Samensteller", "Plaatwerker", "Spuiter", "Kwaliteitscontroleur"] },
-  { id: "productieplanner", label: "Productieplanner", description: "Zes-weken-planning per werkplek", icon: "gantt", modules: ["productieplanning", "productie", "collega"], device: "desktop", demoFuncties: ["Productieplanner"] },
-  { id: "logistiek", label: "Logistiek en magazijn", description: "Verzendlijsten, CMR en transport", icon: "truck", modules: ["logistiek", "collega"], device: "tablet", demoFuncties: ["Magazijnmedewerker", "Logistiek coördinator"] },
-  { id: "medewerker", label: "Medewerker", description: "Verlof aanvragen en documenten", icon: "users", modules: ["collega"], device: "telefoon", demoFuncties: ["Engineer", "Calculator", "Administratief medewerker", "Projectleider"] },
-  { id: "manager", label: "Manager", description: "Alle modules en verlof goedkeuren", icon: "home", modules: ["montageplanning", "productieplanning", "logistiek", "montage", "productie", "collega"], device: "desktop", demoFuncties: ["Manager montage", "Manager productie", "Directeur"] },
+  { id: "monteur", label: "Monteur", description: "Weekplanning, klokken en formulieren op locatie", icon: "wrench", modules: ["monteur", "medewerker"], device: "tablet", demoFuncties: ["Monteur", "Hoofdmonteur"] },
+  { id: "montageplanner", label: "Montageplanner", description: "Projecten en monteurs inplannen", icon: "calendar", modules: ["montageplanning", "monteur", "logistiek", "medewerker"], device: "desktop", demoFuncties: ["Montageplanner"] },
+  { id: "productie", label: "Productiemedewerker", description: "Orders op je werkplek en de controlelijst", icon: "factory", modules: ["productie", "medewerker"], device: "tablet", demoFuncties: ["Lasser", "Samensteller", "Plaatwerker", "Spuiter", "Kwaliteitscontroleur"] },
+  { id: "productieplanner", label: "Productieplanner", description: "Zes-weken-planning per werkplek", icon: "gantt", modules: ["productieplanning", "productie", "medewerker"], device: "desktop", demoFuncties: ["Productieplanner"] },
+  { id: "logistiek", label: "Logistiek en magazijn", description: "Verzendlijsten, CMR en transport", icon: "truck", modules: ["logistiek", "medewerker"], device: "tablet", demoFuncties: ["Magazijnmedewerker", "Logistiek coördinator"] },
+  { id: "medewerker", label: "Medewerker", description: "Verlof aanvragen en documenten", icon: "users", modules: ["medewerker"], device: "telefoon", demoFuncties: ["Engineer", "Calculator", "Administratief medewerker", "Projectleider"] },
+  { id: "manager", label: "Manager", description: "Alle modules en verlof goedkeuren", icon: "home", modules: ["montageplanning", "productieplanning", "logistiek", "monteur", "productie", "medewerker"], device: "desktop", demoFuncties: ["Manager montage", "Manager productie", "Directeur"] },
 ];
 
 export const roleById = (id: RoleId) => ROLES.find((r) => r.id === id)!;
