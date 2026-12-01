@@ -69,7 +69,7 @@ export function App() {
       title = MODULES[id].label;
       eyebrow = "Module";
       page = id === "montageplanning" ? <MontageplanningPage /> : id === "monteur" ? <MonteurPage path={path} /> : id === "medewerker" ? <MedewerkerPage path={path} /> : <ModulePreview id={id} />;
-      if (id === "monteur") title = path.includes("/project/") ? "Orderinformatie" : path.includes("/uren") ? "Urenbriefje" : "Mijn week";
+      if (id === "monteur") title = path.includes("/project/") ? "Orderinformatie" : path.includes("/uren") ? "Urenbriefje" : path.includes("/dag/") ? "Uren en opmerkingen" : path.includes("/rapport/") ? "Bouwdagrapport" : "Mijn week";
       if (id === "medewerker") title = "Verlof";
     } else {
       title = MODULES[id].label;
