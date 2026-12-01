@@ -70,12 +70,13 @@ export function totaal(regels: Uurregel[], nu = new Date()) {
 export const kanKlokken = (datum: Dag, nu = new Date()) => datum === dagVan(nu);
 
 /**
- * Uren invullen of aanpassen: vandaag en eerdere dagen van dezelfde week, zolang het urenbriefje
- * van die week niet is ingediend. Toekomstige dagen nooit.
+ * Uren invullen of aanpassen: vandaag en eerdere dagen van dezelfde week. Via het weekurenbriefje ook
+ * dagen uit een eerdere week, zolang dat briefje niet is ingediend. Toekomstige dagen nooit.
  */
-export function kanInvullen(datum: Dag, nu = new Date(), weekIngediend = false) {
+export function kanInvullen(datum: Dag, nu = new Date(), weekOpSlot = false, viaBriefje = false) {
   const vd = dagVan(nu);
-  return !weekIngediend && datum <= vd && maandagVan(datum) === maandagVan(vd);
+  if (weekOpSlot || datum > vd) return false;
+  return viaBriefje || maandagVan(datum) === maandagVan(vd);
 }
 
 /** Opmerkingen kunnen altijd, ook op toekomstige of afgelopen orders. */

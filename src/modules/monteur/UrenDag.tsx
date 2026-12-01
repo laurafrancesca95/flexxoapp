@@ -16,13 +16,17 @@ export const projectNaam = (nr: string, p?: Montageproject) => (nr === WERKPLAAT
 
 export interface DagOrder { i: Inzet; p?: Montageproject }
 
-export function UrenDag({ pnr, datum, orders, uren, projecten, titel }: {
+export function UrenDag({ pnr, datum, orders, uren, projecten, titel, opSlot = false, viaBriefje = false }: {
   pnr: string; datum: Dag; orders: DagOrder[]; uren: Uren; projecten: Map<string, Montageproject>; titel?: string;
+  /** Het weekurenbriefje is ingediend of verwerkt. */
+  opSlot?: boolean;
+  /** Getoond op het weekurenbriefje: ook eerdere weken aanvullen. */
+  viaBriefje?: boolean;
 }) {
   const { nu } = uren;
   const regels = uren.regels.filter((r) => r.personeelsnummer === pnr && r.datum === datum).sort((a, b) => a.van.localeCompare(b.van));
-  const klok = kanKlokken(datum, nu);
-  const invullen = kanInvullen(datum, nu);
+  const klok = kanKlokken(datum, nu) && !opSlot;
+  const invullen = kanInvullen(datum, nu, opSlot, viaBriefje);
   const lopend = lopendeKlok(uren.regels, pnr);
   const t = totaal(regels, nu);
   const [form, setForm] = useState<Uurregel | null>(null);
@@ -93,7 +97,8 @@ export function UrenDag({ pnr, datum, orders, uren, projecten, titel }: {
           <Button variant="quiet" icon="plus" onClick={() => nieuw(true)}>Extra werk buiten planning</Button>
         </div>
       )}
-      {!invullen && !toekomst && <p className="caption fx-muted">Deze dag valt in een eerdere week. Ontbrekende uren vul je aan op je weekurenbriefje.</p>}
+      {opSlot ? <p className="caption fx-muted">Het urenbriefje van deze week is ingediend. Aanpassen kan niet meer.</p>
+        : !invullen && !toekomst && <p className="caption fx-muted">Deze dag valt in een eerdere week. Ontbrekende uren vul je aan op je weekurenbriefje.</p>}
 
       {form && <RegelForm regel={form} orders={orders} alle={uren.regels} onAnnuleer={() => setForm(null)}
         onBewaar={async (r) => { await uren.bewaar({ ...r, gewijzigd: new Date().toISOString() }); setForm(null); }}

@@ -10,7 +10,8 @@ import { AANREIS, dagVan, isWeekend, isoWeek, maandagVan, naarDate, plusDagen, w
 import { weekVanMonteur, type Publicatie } from "../montageplanning/publicatie";
 import { usePlanning } from "../montageplanning/usePlanning";
 import { useDemoPlanning } from "../montageplanning/demo";
-import { UrenbriefjePage } from "./UrenbriefjePage";
+import { WeekbriefjeKaart, WeekbriefjePage, briefjeVan } from "./WeekbriefjePage";
+import { opSlot } from "./weekbriefje";
 import { useUren, type Uren } from "./useUren";
 import { kanInvullen, totaal, urenTekst } from "./uren";
 import { Opmerkingen, UrenDag } from "./UrenDag";
@@ -63,7 +64,7 @@ export function MonteurPage({ path }: { path: string }) {
     return (
       <div className="mt">
         {kiezer}
-        {pnr && <UrenbriefjePage key={pnr} path={path} pnr={pnr} publicaties={planning.publicaties} projecten={projecten} />}
+        {pnr && <WeekbriefjePage key={pnr} path={path} pnr={pnr} publicaties={planning.publicaties} projecten={projecten} mensen={mensen} uren={uren} />}
       </div>
     );
   }
@@ -111,6 +112,10 @@ function MijnWeek({ pnr, kiezer, publicaties, projecten, mensen, uren }: {
   const opDag = (d: Dag) => (mijn?.inzet ?? []).filter((i) => i.dagen.some((x) => x.datum === d));
   const vandaagItems = dagen.includes(vd) ? opDag(vd) : [];
   const urenOp = (d: Dag) => uren.regels.filter((r) => r.personeelsnummer === pnr && r.datum === d);
+  const briefje = briefjeVan(uren, publicaties, pnr, maandag);
+  const slot = opSlot(briefje);
+  const verwerkt = briefje.status === "verwerkt";
+  const ditIsDezeWeek = maandag === maandagVan(vd);
 
   return (
     <div className="mt">
@@ -134,24 +139,28 @@ function MijnWeek({ pnr, kiezer, publicaties, projecten, mensen, uren }: {
         </p>
       )}
 
-      {dagen.includes(vd) && pub && mijn?.team && (
+      {ditIsDezeWeek && <WeekbriefjeKaart pnr={pnr} maandag={plusDagen(maandag, -7)} publicaties={publicaties} uren={uren} vorige />}
+
+      {verwerkt && <Alert tone="success" title="Deze week is verwerkt">De administratie heeft je urenbriefje verwerkt. <a href={href(`/monteur/uren/${week}`)}>Bekijk het urenbriefje</a>.</Alert>}
+
+      {!verwerkt && dagen.includes(vd) && pub && mijn?.team && (
         <section className="mt-vandaag" aria-label="Vandaag">
           <h2 className="label">Vandaag · {datumLang(vd)}</h2>
           {vandaagItems.map((i) => <OrderKaart key={i.id} i={i} d={vd} p={projecten.get(i.projectnummer)} groot gewijzigd={pub.gewijzigd.includes(i.id)} />)}
           {!vandaagItems.length && <p className="body mt-vrij">{isWeekend(vd) ? "Weekend. Niets ingepland." : "Vandaag niets ingepland."}</p>}
-          <UrenDag pnr={pnr} datum={vd} orders={vandaagItems.map((i) => ({ i, p: projecten.get(i.projectnummer) }))} uren={uren} projecten={projecten} titel="Uren vandaag" />
+          <UrenDag pnr={pnr} datum={vd} orders={vandaagItems.map((i) => ({ i, p: projecten.get(i.projectnummer) }))} uren={uren} projecten={projecten} titel="Uren vandaag" opSlot={slot} />
           {vandaagItems.map((i) => <RapportKaart key={i.id} projectnummer={i.projectnummer} datum={vd} p={projecten.get(i.projectnummer)} uren={uren} />)}
         </section>
       )}
 
-      {pub && mijn?.team && (
+      {!verwerkt && pub && mijn?.team && (
         <section className="mt-week" aria-label="Weekplanning">
           <h2 className="mt-week-titel">Weekplanning</h2>
           <ol className="mt-weeklijst">
             {dagen.map((d) => {
               const items = opDag(d);
               const geklokt = totaal(urenOp(d), uren.nu).totaal;
-              const aanvullen = kanInvullen(d, uren.nu) && d < vd && items.length > 0 && !geklokt;
+              const aanvullen = kanInvullen(d, uren.nu, slot) && d < vd && items.length > 0 && !geklokt;
               return (
                 <li key={d} className={`mt-wdag ${d === vd ? "is-today" : ""} ${isWeekend(d) ? "is-weekend" : ""} ${d < vd ? "is-voorbij" : ""}`}>
                   <a className="mt-wdag-kop" href={href(`/monteur/dag/${d}`)}>
@@ -185,6 +194,8 @@ function MijnWeek({ pnr, kiezer, publicaties, projecten, mensen, uren }: {
           </ol>
         </section>
       )}
+
+      {pub && mijn?.team && <WeekbriefjeKaart pnr={pnr} maandag={maandag} publicaties={publicaties} uren={uren} />}
     </div>
   );
 }
@@ -208,7 +219,7 @@ function DagPagina({ pnr, datum, publicaties, projecten, mensen, uren }: {
       </div>
       {orders.map(({ i, p }) => <OrderKaart key={i.id} i={i} d={datum} p={p} />)}
       {!orders.length && <p className="body mt-vrij">Niets ingepland op deze dag.</p>}
-      <UrenDag pnr={pnr} datum={datum} orders={orders} uren={uren} projecten={projecten} />
+      <UrenDag pnr={pnr} datum={datum} orders={orders} uren={uren} projecten={projecten} opSlot={opSlot(briefjeVan(uren, publicaties, pnr, maandagVan(datum)))} />
       {orders.map(({ i, p }) => <RapportKaart key={`r${i.id}`} projectnummer={i.projectnummer} datum={datum} p={p} uren={uren} />)}
       {orders.map(({ i, p }) => (
         <section key={i.id} className="mt-blok">
