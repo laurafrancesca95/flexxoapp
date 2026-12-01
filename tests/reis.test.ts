@@ -49,21 +49,26 @@ describe("reis en verblijf", () => {
     expect(reisOpen({ verblijf: "Thuis" })).toEqual([]);
   });
 
-  it("per week heen en terug als het team in het weekend naar huis gaat", () => {
-    const i = nieuweInzet(project({ vcUrenWerk: 240 }), 1, "2026-11-30", 3, STANDAARD_FASEN); // aanreis + 8 werkdagen
+  it("met de bus per week heen en terug, bij vliegen doorlopend hotel", () => {
+    const vlucht = nieuweInzet(project({ vcUrenWerk: 240 }), 1, "2026-11-30", 3, STANDAARD_FASEN);
+    expect(vlucht.reizen?.map((r) => `${r.soort} ${r.datum}`)).toEqual(["Heenreis 2026-11-30", "Terugreis 2026-12-10"]);
+    expect(vlucht.hotels?.map((h) => nachten(h).length)).toEqual([10]);
+    const i = nieuweInzet(project({ vcUrenWerk: 240, land: "DE" }), 1, "2026-11-30", 3, STANDAARD_FASEN); // aanreis + 8 werkdagen
     expect(i.reizen?.map((r) => `${r.soort} ${r.datum}`)).toEqual([
       "Heenreis 2026-11-30", "Terugreis 2026-12-04", "Heenreis 2026-12-07", "Terugreis 2026-12-10",
     ]);
     expect(i.hotels?.map((h) => nachten(h).length)).toEqual([4, 3]);
-    const weekend = nieuweInzet(project({ vcUrenWerk: 240 }), 1, "2026-11-30", 3, STANDAARD_FASEN, { weekend: true });
+    const weekend = nieuweInzet(project({ vcUrenWerk: 240, land: "DE" }), 1, "2026-11-30", 3, STANDAARD_FASEN, { weekend: true });
     expect(weekend.reizen).toHaveLength(2);
   });
 
   it("bouwt een niet aangepaste reis opnieuw op bij verschuiven", () => {
     const i = nieuweInzet(project(), 1, "2026-11-30", 3, STANDAARD_FASEN);
     const later = verschuif(i.dagen, "2026-12-03", false); // do t/m wo: over het weekend heen
-    expect(pasReisAan(i, later).reizen?.map((r) => r.datum)).toEqual(["2026-12-03", "2026-12-04", "2026-12-07", "2026-12-09"]);
+    expect(pasReisAan(i, later).reizen?.map((r) => r.datum)).toEqual(["2026-12-03", "2026-12-09"]);
     expect(pasReisAan(i, later).reizen?.[0].vervoer).toBe("Vlucht");
+    const bus = nieuweInzet(project({ land: "DE" }), 1, "2026-11-30", 3, STANDAARD_FASEN);
+    expect(pasReisAan(bus, verschuif(bus.dagen, "2026-12-03", false)).reizen?.map((r) => r.datum)).toEqual(["2026-12-03", "2026-12-04", "2026-12-07", "2026-12-09"]);
   });
 
   it("schuift een aangepaste reis en hotel mee als de inzet verschuift of langer wordt", () => {

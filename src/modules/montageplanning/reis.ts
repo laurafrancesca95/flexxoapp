@@ -81,8 +81,8 @@ export function reisBlokken(dagen: InzetDag[]): Dag[][] {
 }
 
 /**
- * Heen- en terugreis en hotel als startpunt voor de planner. Gaat het team in het weekend naar huis
- * (geen weekendwerk), dan per week een heenreis, hotel en terugreis.
+ * Heen- en terugreis en hotel als startpunt voor de planner. Met de eigen bus en zonder weekendwerk gaat
+ * het team in het weekend naar huis: per week een heenreis, hotel en terugreis. Bij vliegen doorlopend hotel.
  */
 export function standaardReis(p: Pick<Montageproject, "land" | "plaats"> | undefined, dagen: InzetDag[], verblijf: Verblijf, opts: { vervoer?: Vervoer } = {}): Pick<Inzet, "verblijf" | "reizen" | "hotels"> {
   if (!dagen.length || verblijf === "Thuis") return { verblijf, reizen: [], hotels: [] };
@@ -90,7 +90,9 @@ export function standaardReis(p: Pick<Montageproject, "land" | "plaats"> | undef
   const plaats = p?.plaats || "project";
   const reizen: Reis[] = [];
   const hotels: Hotel[] = [];
-  for (const blok of reisBlokken(dagen)) {
+  // Met eigen bus in het weekend naar huis; bij vliegen (of trein, boot) doorlopend in het hotel.
+  const blokken = eigenVervoer(vervoer) ? reisBlokken(dagen) : [dagen.map((d) => d.datum)];
+  for (const blok of blokken) {
     const [eerste, laatste] = [blok[0], blok[blok.length - 1]];
     reizen.push(nieuweReis({ soort: "Heenreis", datum: eerste, vervoer, route: `Werkplaats → ${plaats}` }));
     reizen.push(nieuweReis({ soort: "Terugreis", datum: laatste, vervoer, route: `${plaats} → werkplaats` }));
