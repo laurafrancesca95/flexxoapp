@@ -118,4 +118,19 @@ export const MODULES: Record<ModuleId, ModuleDef> = {
     ],
     exports: ["verlofsaldo", "medewerkers"],
   },
+  administratie: {
+    id: "administratie",
+    label: "Administratie",
+    tabLabel: "Admin",
+    icon: "file",
+    meta: "Urenbriefjes controleren, uren en verlof naar Bemet",
+    intro: "Ingediende urenbriefjes controleren naast de gepubliceerde planning, reis, hotel en bouwdagrapporten, en goedgekeurde uren en verlof klaarzetten voor import in Bemet.",
+    plannedFeatures: [
+      "Ingediende urenbriefjes per week, met automatische afwijkingen",
+      "Vergelijken met planning (werk en reis), hotel of thuis en het bouwdagrapport",
+      "Goedkeuren of terugsturen met opmerking",
+      "Goedgekeurde uren en goedgekeurd verlof als importbestand voor Bemet",
+    ],
+    exports: ["medewerkers", "montageprojecten"],
+  },
 };

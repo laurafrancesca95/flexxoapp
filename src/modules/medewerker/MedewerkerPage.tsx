@@ -1,5 +1,5 @@
 // Module Medewerker: verlofsaldo, verlof aanvragen, goedkeuren door de manager, advies van de planning
-// voor monteurs en de export van goedgekeurd verlof naar Bemet.
+// voor monteurs. De export van goedgekeurd verlof naar Bemet zit in de module Administratie.
 import { useMemo, useState, type ReactNode } from "react";
 import { Alert, Button, Icon, StatTile, StatusBadge } from "../../brand";
 import { useSession } from "../../app/session";
@@ -15,7 +15,6 @@ import {
 } from "./verlof";
 import { geplandOp, type Botsing } from "./planningCheck";
 import { useVerlof, type VerlofData } from "./useVerlof";
-import { BemetExport } from "./BemetExport";
 import "./medewerker.css";
 
 const vandaag = () => dagVan(new Date());
@@ -44,14 +43,12 @@ export function MedewerkerPage({ path }: { path: string }) {
   const isPlanner = user.role === "montageplanner";
   const teBeoordelen = verlof.aanvragen.filter((a) => a.status === "aangevraagd" && verlof.managerVan(a.personeelsnummer) === ik);
   const adviesNodig = verlof.aanvragen.filter((a) => a.status === "aangevraagd" && verlof.mensen.get(a.personeelsnummer)?.afdeling === "Montage" && !a.advies);
-  const teExporteren = verlof.aanvragen.filter((a) => a.status === "goedgekeurd" && !a.geexporteerdOp);
 
   const tabs: { id: string; label: string; teller?: number; zichtbaar: boolean }[] = [
     { id: "", label: "Mijn verlof", zichtbaar: true },
     { id: "aanvragen", label: "Verlof aanvragen", zichtbaar: true },
     { id: "beoordelen", label: "Te beoordelen", teller: teBeoordelen.length, zichtbaar: isManager },
     { id: "advies", label: "Advies planning", teller: adviesNodig.length, zichtbaar: isPlanner },
-    { id: "export", label: "Export naar Bemet", teller: teExporteren.length, zichtbaar: user.role === "manager" },
   ];
   const zichtbaar = tabs.filter((t) => t.zichtbaar);
   const actief = zichtbaar.some((t) => t.id === sub) ? sub : "";
@@ -64,7 +61,6 @@ export function MedewerkerPage({ path }: { path: string }) {
   if (actief === "aanvragen") inhoud = <Aanvragen pnr={ik} verlof={verlof} planning={planning} onKlaar={(m) => ga("", m)} />;
   else if (actief === "beoordelen") inhoud = <Beoordelen ik={ik} lijst={teBeoordelen} verlof={verlof} planning={planning} onMelding={setMelding} />;
   else if (actief === "advies") inhoud = <AdviesPlanning lijst={verlof.aanvragen.filter((a) => a.status === "aangevraagd" && verlof.mensen.get(a.personeelsnummer)?.afdeling === "Montage")} door={user.name} verlof={verlof} planning={planning} onMelding={setMelding} />;
-  else if (actief === "export") inhoud = <BemetExport lijst={teExporteren} verlof={verlof} door={user.name} onMelding={setMelding} />;
   else inhoud = <MijnVerlof pnr={ik} verlof={verlof} onAanvragen={() => ga("aanvragen")} onMelding={setMelding} />;
 
   return (

@@ -93,6 +93,7 @@ const engineers = [mw("Engineer", "Kantoor", { manager: directeur.personeelsnumm
 const pls = [mw("Projectleider", "Kantoor", { manager: directeur.personeelsnummer }), mw("Projectleider", "Kantoor", { manager: directeur.personeelsnummer })];
 mw("Calculator", "Kantoor", { manager: directeur.personeelsnummer });
 mw("Administratief medewerker", "Kantoor", { manager: directeur.personeelsnummer, uren: 32 });
+mw("Administratief medewerker", "Kantoor", { manager: directeur.personeelsnummer, uren: 24 });
 
 // ---- Verlofsaldo ------------------------------------------------------------
 const jaar = today.getUTCFullYear();
