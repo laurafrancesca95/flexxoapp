@@ -83,6 +83,8 @@ function previewFor(id: ModuleId, user: AppUser, data: DataSnapshot): Preview {
           : [],
       };
     }
+    case "administratie":
+      return { title: "Administratie", subtitle: "Zie de module", columns: [{ key: "k", label: "Onderdeel" }], rows: [] };
   }
 }
 

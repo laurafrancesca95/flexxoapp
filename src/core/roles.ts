@@ -10,6 +10,7 @@ export type RoleId =
   | "productieplanner"
   | "logistiek"
   | "medewerker"
+  | "administratie"
   | "manager";
 
 export type ModuleId =
@@ -18,7 +19,8 @@ export type ModuleId =
   | "logistiek"
   | "productie"
   | "productieplanning"
-  | "medewerker";
+  | "medewerker"
+  | "administratie";
 
 export interface RoleDef {
   id: RoleId;
@@ -39,8 +41,9 @@ export const ROLES: RoleDef[] = [
   { id: "productie", label: "Productiemedewerker", description: "Orders op je werkplek en de controlelijst", icon: "factory", modules: ["productie", "medewerker"], device: "tablet", demoFuncties: ["Lasser", "Samensteller", "Plaatwerker", "Spuiter", "Kwaliteitscontroleur"] },
   { id: "productieplanner", label: "Productieplanner", description: "Zes-weken-planning per werkplek", icon: "gantt", modules: ["productieplanning", "productie", "medewerker"], device: "desktop", demoFuncties: ["Productieplanner"] },
   { id: "logistiek", label: "Logistiek en magazijn", description: "Verzendlijsten, CMR en transport", icon: "truck", modules: ["logistiek", "medewerker"], device: "tablet", demoFuncties: ["Magazijnmedewerker", "Logistiek coördinator"] },
-  { id: "medewerker", label: "Medewerker", description: "Verlof aanvragen en documenten", icon: "users", modules: ["medewerker"], device: "telefoon", demoFuncties: ["Engineer", "Calculator", "Administratief medewerker", "Projectleider"] },
-  { id: "manager", label: "Manager", description: "Alle modules en verlof goedkeuren", icon: "home", modules: ["montageplanning", "productieplanning", "logistiek", "monteur", "productie", "medewerker"], device: "desktop", demoFuncties: ["Manager montage", "Manager productie", "Directeur"] },
+  { id: "medewerker", label: "Medewerker", description: "Verlof aanvragen en documenten", icon: "users", modules: ["medewerker"], device: "telefoon", demoFuncties: ["Engineer", "Calculator", "Projectleider"] },
+  { id: "administratie", label: "Administratie", description: "Urenbriefjes controleren en uren en verlof naar Bemet", icon: "file", modules: ["administratie", "medewerker"], device: "desktop", demoFuncties: ["Administratief medewerker"] },
+  { id: "manager", label: "Manager", description: "Alle modules en verlof goedkeuren", icon: "home", modules: ["montageplanning", "productieplanning", "logistiek", "monteur", "productie", "administratie", "medewerker"], device: "desktop", demoFuncties: ["Manager montage", "Manager productie", "Directeur"] },
 ];
 
 export const roleById = (id: RoleId) => ROLES.find((r) => r.id === id)!;

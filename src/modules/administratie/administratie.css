@@ -1,0 +1,69 @@
+/* Module Administratie: urenbriefjes controleren en uren/verlof naar Bemet. */
+.adm { display: flex; flex-direction: column; gap: var(--space-4); }
+.adm-leeg { margin: var(--space-4) 0; }
+
+/* Week kiezen + filters */
+.adm-week { display: flex; align-items: center; gap: var(--space-3); }
+.adm-week-titel { display: flex; flex-direction: column; align-items: center; min-width: 150px; }
+.adm-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.adm-filter { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--text-muted); font: 600 14px/1 var(--font-sans); cursor: pointer; }
+.adm-filter span { min-width: 20px; padding: 2px 6px; border-radius: var(--radius-pill); background: var(--surface-sunken); font-size: 12px; text-align: center; }
+.adm-filter:hover { color: var(--text); }
+.adm-filter.is-aan { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-soft-text); }
+.adm-filter.is-aan span { background: var(--brand); color: var(--on-brand); }
+.adm-filter:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.adm-lijst .fx-table tbody tr { cursor: pointer; }
+
+/* Kop van een briefje */
+.adm-kop { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.adm-kop .h2 { margin: 2px 0; }
+.adm-tegels { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+
+/* Dagkaart */
+.adm-dag { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--brand); border-radius: var(--radius-lg); }
+.adm-dag.is-afwijking { border-left-color: var(--warning); }
+.adm-dagkop { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.adm-dagkop > b { font-size: 17px; }
+.adm-afwijkingen { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.adm-afwijkingen li { display: flex; gap: var(--space-2); align-items: flex-start; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); font-size: 14px; }
+.adm-afwijkingen li .fx-icon { flex: none; margin-top: 2px; }
+.adm-afwijkingen li.is-letop { background: var(--warning-soft); color: var(--warning); }
+.adm-afwijkingen li.is-info { background: var(--info-soft); color: var(--info); }
+.adm-kolommen { display: grid; gap: var(--space-3); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.adm-kolom { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-sunken); min-width: 0; }
+@media (max-width: 899px) { .adm-kolommen { grid-template-columns: 1fr; } }
+.adm-plan, .adm-rapport { display: flex; flex-direction: column; gap: 4px; }
+.adm-plan + .adm-plan, .adm-rapport + .adm-rapport { padding-top: var(--space-2); border-top: 1px solid var(--border); }
+.adm-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.adm-chips .mt-soort { justify-self: auto; }
+.adm-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: var(--radius-pill); background: var(--surface); border: 1px solid var(--border); font: 600 12px/18px var(--font-sans); }
+.adm-chip svg, .adm-chip .fx-icon { width: 14px; height: 14px; }
+.adm-reis { display: flex; align-items: center; gap: 6px; color: var(--accent); }
+.adm-reis svg { width: 16px; height: 16px; flex: none; }
+.adm-regels { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.adm-regels li { display: grid; grid-template-columns: 96px 1fr; gap: var(--space-2); padding: 6px 8px; border-radius: var(--radius-sm, 6px); background: var(--surface); border-left: 3px solid var(--brand); font-size: 14px; }
+.adm-regels li.is-reis { border-left-color: var(--accent); }
+.adm-regels li > span:last-child { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.adm-tijd { font-variant-numeric: tabular-nums; font-weight: 650; }
+.adm-bron { font: 600 11px/1 var(--font-sans); padding: 3px 6px; border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--text-muted); }
+.adm-oms { flex-basis: 100%; }
+.adm-opm { display: flex; gap: 6px; align-items: flex-start; margin: 0; }
+.adm-opm .fx-icon { flex: none; margin-top: 2px; color: var(--text-muted); }
+.adm-handtekeningen { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.adm-handtekeningen figure { margin: 0; flex: 1 1 120px; display: flex; flex-direction: column; gap: 2px; }
+.adm-handtekeningen img { width: 100%; max-width: 180px; height: 54px; object-fit: contain; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm, 6px); }
+.adm-acties .fx-field { flex: 1 1 320px; margin: 0; }
+.adm-terug .fx-input { width: 100%; }
+
+/* Exports en rapporten */
+.adm-exports { margin: 6px 0 0; padding-left: var(--space-4); display: flex; flex-direction: column; gap: 4px; }
+.adm-rapportlijst { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.adm-rapportlijst > li { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.adm-rapportrij { width: 100%; display: grid; grid-template-columns: 170px minmax(0, 1fr) auto 70px auto 20px; align-items: center; gap: var(--space-3); min-height: 52px; padding: 8px var(--space-4); border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.adm-rapportrij:hover { background: var(--surface-sunken); }
+.adm-rapportrij:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.adm-pijl { transition: transform .15s; }
+.adm-pijl.is-open { transform: rotate(90deg); }
+.adm-rapportdetail { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) var(--space-4) var(--space-4); border-top: 1px solid var(--border); }
+@media (max-width: 720px) { .adm-rapportrij { grid-template-columns: minmax(0, 1fr) auto 20px; } .adm-rapportrij > .fx-code, .adm-rapportrij > span:nth-child(4) { display: none; } .adm-rapportrij > b { grid-column: 1; grid-row: 2; } }
+@media (prefers-reduced-motion: reduce) { .adm-pijl { transition: none; } }

@@ -8,6 +8,7 @@ import { ModulePreview } from "../pages/ModulePreview";
 import { MontageplanningPage } from "../modules/montageplanning/MontageplanningPage";
 import { MonteurPage } from "../modules/monteur/MonteurPage";
 import { MedewerkerPage } from "../modules/medewerker/MedewerkerPage";
+import { AdministratiePage } from "../modules/administratie/AdministratiePage";
 import { Beheer } from "../pages/Beheer";
 import { Gegevens } from "../pages/Gegevens";
 import { Profiel } from "../pages/Profiel";
@@ -68,9 +69,10 @@ export function App() {
     if (canSee(user.role, id)) {
       title = MODULES[id].label;
       eyebrow = "Module";
-      page = id === "montageplanning" ? <MontageplanningPage /> : id === "monteur" ? <MonteurPage path={path} /> : id === "medewerker" ? <MedewerkerPage path={path} /> : <ModulePreview id={id} />;
+      page = id === "montageplanning" ? <MontageplanningPage /> : id === "monteur" ? <MonteurPage path={path} /> : id === "medewerker" ? <MedewerkerPage path={path} /> : id === "administratie" ? <AdministratiePage path={path} /> : <ModulePreview id={id} />;
       if (id === "monteur") title = path.includes("/project/") ? "Orderinformatie" : path.includes("/uren") ? "Urenbriefje" : path.includes("/dag/") ? "Uren en opmerkingen" : path.includes("/rapport/") ? "Bouwdagrapport" : "Mijn week";
       if (id === "medewerker") title = "Verlof";
+      if (id === "administratie") title = path.includes("/briefje/") ? "Urenbriefje controleren" : "Administratie";
     } else {
       title = MODULES[id].label;
       page = <Alert tone="warning" title="Geen toegang">Deze module hoort niet bij de rol {role.label.toLowerCase()}. <a href="#/">Terug naar het overzicht</a>.</Alert>;
