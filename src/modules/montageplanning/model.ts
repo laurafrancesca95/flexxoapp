@@ -5,6 +5,7 @@
 // - Reisuren tellen los van die 10 uur. Een aparte aanreisdag is optioneel; de planner beslist.
 // - De gewenste startdatum is de dag waarop het materiaal op locatie is.
 import type { Medewerker, Montageproject } from "../../core/data/exports";
+import { standaardReis, verblijfVoorstel, type Hotel, type Reis, type Verblijf } from "./reis";
 
 export const UREN_PER_DAG = 10;
 
@@ -116,6 +117,12 @@ export interface Inzet {
   fasenAangepast?: boolean;
   /** Aantal monteurs waarmee de duur is berekend. */
   monteurs: number;
+  /** Thuis (elke dag heen en weer) of hotel. Ontbreekt bij oude planningen: dan het voorstel op land. */
+  verblijf?: Verblijf;
+  reizen?: Reis[];
+  hotels?: Hotel[];
+  /** Reis of hotel met de hand aangepast: bij verschuiven niet opnieuw opbouwen maar meeschuiven. */
+  reisAangepast?: boolean;
   gewijzigd: string;
 }
 
@@ -179,6 +186,7 @@ export function nieuweInzet(p: Montageproject, team: number, start: Dag, monteur
   const aanreis = extra.aanreis ?? p.land !== "NL";
   const dagen = bouwDagen(p, start, monteurs, { weekend, aanreis }, fasen);
   return {
+    ...standaardReis(p, dagen, verblijfVoorstel(p)),
     id: `${p.projectnummer}-${team}-${start}`,
     projectnummer: p.projectnummer,
     team,

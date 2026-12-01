@@ -16,7 +16,7 @@ export interface Publicatie {
 }
 
 /** Inhoud die voor de monteur telt (zonder tijdstempels en conceptvlaggen). */
-const kern = (i: Inzet) => JSON.stringify([i.projectnummer, i.team, i.dagen, i.equipment, i.notitie]);
+const kern = (i: Inzet) => JSON.stringify([i.projectnummer, i.team, i.dagen, i.equipment, i.notitie, i.verblijf ?? null, i.reizen ?? [], i.hotels ?? []]);
 const kernTeam = (t: TeamWeek) => JSON.stringify([t.nummer, [...t.leden].sort(), t.bouwleider, t.voertuig]);
 
 export function weekInhoud(maandag: Dag, inzet: Inzet[], teams: TeamWeek[], afwezig: Afwezigheid[], week: string) {

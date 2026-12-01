@@ -12,6 +12,10 @@ import { usePlanning } from "../montageplanning/usePlanning";
 import { useDemoPlanning } from "../montageplanning/demo";
 import { UrenbriefjeKaart, UrenbriefjePage } from "./UrenbriefjePage";
 import "./monteur.css";
+import { openBijlage } from "../../core/bijlagen";
+import { nachten, reisRond, reizenVoor, verblijfVan, type BijlageRef } from "../montageplanning/reis";
+import { reisSamenvatting } from "../montageplanning/ReisSectie";
+import { HotelIcoon, VervoerIcoon } from "../montageplanning/ReisIcoon";
 
 const vandaag = () => dagVan(new Date());
 const datumLang = (d: Dag) => naarDate(d).toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
@@ -185,6 +189,59 @@ function OrderKaart({ i, d, p, groot, gewijzigd }: { i: Inzet; d: Dag; p?: Monta
   );
 }
 
+/** Reis en hotel zoals de planning ze heeft vastgelegd, met de boekingsbevestigingen. */
+function ReisBlok({ i, p, pnr }: { i: Inzet; p?: Montageproject; pnr?: string }) {
+  const verblijf = verblijfVan(i, p);
+  const reizen = reizenVoor(i, pnr).sort((a, b) => a.datum.localeCompare(b.datum));
+  const hotels = (i.hotels ?? []).filter((h) => !pnr || !h.monteurs.length || h.monteurs.includes(pnr));
+  if (verblijf === "Thuis" && !reizen.length) {
+    return (
+      <section className="mt-blok">
+        <h3 className="h3">Reis en verblijf</h3>
+        <p className="body mt-reis-thuis"><Icon name="home" />Elke dag heen en weer, geen hotel.</p>
+      </section>
+    );
+  }
+  return (
+    <section className="mt-blok">
+      <h3 className="h3">Reis en verblijf</h3>
+      <ul className="mt-reislijst">
+        {reizen.map((r) => (
+          <li key={r.id} className={reisRond(r) ? "is-ok" : "is-open"}>
+            <span className="mt-reis-icoon"><VervoerIcoon vervoer={r.vervoer} /></span>
+            <div>
+              <b>{r.soort} · {reisSamenvatting(r)}</b>
+              {(r.route || r.details) && <div className="body-sm">{[r.route, r.details].filter(Boolean).join(" · ")}</div>}
+              {!reisRond(r) && <div className="caption mt-eq-status">Nog niet geboekt</div>}
+              <BijlageKnoppen lijst={r.bijlagen} />
+            </div>
+          </li>
+        ))}
+        {verblijf === "Hotel" && hotels.map((h) => (
+          <li key={h.id} className={h.geboekt ? "is-ok" : "is-open"}>
+            <span className="mt-reis-icoon"><HotelIcoon /></span>
+            <div>
+              <b>{h.naam || "Hotel"} · {datumLang(h.vanaf)} tot {datumLang(h.tot)} ({nachten(h).length} {nachten(h).length === 1 ? "nacht" : "nachten"})</b>
+              {h.adres && <div className="body-sm">{h.adres}</div>}
+              {!h.geboekt && <div className="caption mt-eq-status">Nog niet geboekt</div>}
+              <BijlageKnoppen lijst={h.bijlagen} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function BijlageKnoppen({ lijst }: { lijst: BijlageRef[] }) {
+  if (!lijst.length) return null;
+  return (
+    <div className="mt-bijlagen">
+      {lijst.map((b) => <Button key={b.id} size="sm" variant="secondary" icon="file" onClick={() => openBijlage(b.id)}>{b.naam}</Button>)}
+    </div>
+  );
+}
+
 // ---- Orderinformatie ---------------------------------------------------------------------
 function ProjectDetail({ p, nr, pnr, publicaties, mensen }: { p?: Montageproject; nr: string; pnr?: string; publicaties: Publicatie[]; mensen: Map<string, Medewerker> }) {
   useEffect(() => { window.scrollTo(0, 0); }, [nr]);
@@ -246,6 +303,8 @@ function ProjectDetail({ p, nr, pnr, publicaties, mensen }: { p?: Montageproject
               {notities.map((n) => <p key={n} className="body">{n}</p>)}
             </section>
           )}
+
+          {laatste && <ReisBlok i={laatste.i} p={p} pnr={eigen.length ? pnr : undefined} />}
 
           <section className="mt-blok">
             <h3 className="h3">Planning</h3>

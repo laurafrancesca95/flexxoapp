@@ -182,3 +182,49 @@
 .mp-kaart.is-laat { background: var(--danger-soft); border-color: var(--danger); border-left-color: var(--danger); }
 .mp-kaart.is-laat:hover { border-color: var(--danger); border-left-color: var(--danger); }
 .mp-kaart-cijfers span.is-laat, .mp-kaart-cijfers span.is-laat .fx-icon { color: var(--danger); font-weight: 650; }
+
+/* Werk en reis op het bord: een strook boven elke dag. Groen = werk, blauw = reis. */
+.mp-balk-dag { position: relative; padding-top: 7px; }
+.mp-balk-dag::before { content: ""; position: absolute; top: 0; left: 3px; right: 3px; height: 4px; border-radius: 2px; background: var(--brand); }
+.mp-balk-dag:first-child::before { left: 0; }
+.mp-balk-dag.is-reis::before { background: var(--accent); }
+.mp-balk-dag.is-reis-werk::before { background: linear-gradient(90deg, var(--accent) 0 35%, var(--brand) 35%); }
+.mp-balk-dag.is-werk-reis::before { background: linear-gradient(90deg, var(--brand) 0 65%, var(--accent) 65%); }
+.mp-balk-dag.is-reis { background: var(--accent-soft); border-radius: var(--radius-sm); padding-right: 4px; padding-left: 4px; }
+.mp-balk-dag.is-reis i { color: var(--accent); font-weight: 600; }
+.mp-balk.is-voorstel .mp-balk-dag::before { opacity: .45; }
+.mp-strook { display: inline-block; width: 22px; height: 6px; border-radius: 3px; vertical-align: middle; margin: 0 2px 0 6px; background: var(--brand); }
+.mp-strook.is-reis { background: var(--accent); }
+.mp-strook.is-werk-reis { background: linear-gradient(90deg, var(--brand) 0 60%, var(--accent) 60%); }
+.mp-reischip svg.fx-icon { width: 13px; height: 13px; }
+
+/* Reis en verblijf in het zijpaneel */
+.mp-segment { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--surface-sunken); border-radius: var(--radius-md); }
+.mp-segment button { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 6px 10px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; font: 600 14px/18px var(--font-sans); color: var(--text-muted); cursor: pointer; }
+.mp-segment button.is-aan { background: var(--surface); color: var(--text); border-color: var(--border); box-shadow: var(--shadow-1); }
+.mp-segment button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.mp-reiskaart { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--border); border-left: 4px solid var(--warning); border-radius: var(--radius-md); background: var(--surface); }
+.mp-reiskaart.is-ok { border-left-color: var(--success); }
+.mp-reiskaart-kop { display: flex; align-items: center; gap: var(--space-2); }
+.mp-reiskaart-kop > .fx-icon { color: var(--accent); }
+.mp-reiskaart-kop .fx-select { width: 130px; height: 38px; font-size: 14px; }
+.mp-reiskaart-kop .fx-input { height: 38px; font-size: 14px; }
+.mp-reiskaart-kop .fx-input[type="date"] { width: 160px; }
+.mp-reiskaart-kop .mp-hotelnaam { flex: 1; }
+.mp-reiskaart-kop .mp-x { margin-left: auto; }
+.mp-reisvelden { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.mp-reisvelden .fx-input, .mp-reisvelden .fx-select { height: 38px; font-size: 14px; }
+.mp-reis-breed { grid-column: span 3; }
+@media (min-width: 560px) { .mp-reisvelden { grid-template-columns: 1.2fr 1fr 1fr; } }
+.mp-nachten { font: 600 20px/38px var(--font-display); }
+.mp-wie { display: flex; flex-wrap: wrap; gap: 4px; }
+.mp-wie-knop { appearance: none; border: 1px solid var(--border-control); background: var(--surface); color: var(--text-muted); border-radius: var(--radius-pill); padding: 3px 10px; font: 600 12px/18px var(--font-sans); cursor: pointer; }
+.mp-wie-knop.is-aan { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.mp-reiskaart-voet { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.mp-bevestig.is-vast { cursor: default; }
+.mp-bijlagen { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mp-bijlage { display: inline-flex; align-items: center; gap: 2px; padding: 0 0 0 8px; border-radius: var(--radius-sm); background: var(--surface-sunken); }
+.mp-bijlage-open { appearance: none; border: 0; background: none; display: inline-flex; align-items: center; gap: 4px; font: 600 12px/28px var(--font-sans); color: var(--accent); cursor: pointer; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mp-bijlage-open .fx-icon { width: 14px; height: 14px; }
+.mp-bijlage-fout { display: inline-flex; align-items: center; gap: 4px; color: var(--danger); font-size: 13px; font-weight: 600; }
+.mp-bijlage-fout .fx-icon { width: 15px; height: 15px; }

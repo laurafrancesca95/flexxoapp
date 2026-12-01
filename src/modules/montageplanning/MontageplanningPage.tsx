@@ -14,6 +14,8 @@ import {
 import { usePlanning, type Planning } from "./usePlanning";
 import { maakPublicatie, weekInhoud, wijzigingenSinds } from "./publicatie";
 import { useDemoPlanning } from "./demo";
+import { ReisPaneelSectie, ReisChip, HotelChip } from "./ReisSectie";
+import { dagSoort, nachten, reisOpen, reizenOp, verblijfVan } from "./reis";
 import { useVerlof } from "../medewerker/useVerlof";
 import { dagenKort, isWerkdag, soortDef, verlofPerMonteur } from "../medewerker/verlof";
 import "./montageplanning.css";
@@ -481,6 +483,10 @@ function Balk({ ctx, seg, dagen, teamGrootte, leden, grab, onOpen }: { ctx: Ctx;
     if (goed.length) signalen.push({ tone: "danger", tekst: `${voornaam} heeft verlof (${dagenKort(goed)})` });
     if (aangevraagd.length) signalen.push({ tone: "warning", tekst: `${voornaam} vraagt verlof (${dagenKort(aangevraagd)})` });
   }
+  const ri = { ...i, verblijf: verblijfVan(i, p) };
+  const hotelsHier = ri.verblijf === "Hotel" ? (i.hotels ?? []).filter((h) => nachten(h).some((n) => zichtbaar.includes(n))) : [];
+  const reisTeDoen = reisOpen(ri).filter((t) => /vastleggen/.test(t));
+  if (eersteSeg && reisTeDoen.length) signalen.push({ tone: "warning", tekst: reisTeDoen.join(", ") });
   if (p && eersteSeg && dagVan(p.gewensteStart) > i.dagen[0].datum) signalen.push({ tone: "warning", tekst: `Start vóór materiaal (${datumKort(dagVan(p.gewensteStart))})` });
 
   return (
@@ -512,16 +518,19 @@ function Balk({ ctx, seg, dagen, teamGrootte, leden, grab, onOpen }: { ctx: Ctx;
         {zichtbaar.map((d) => {
           const dag = i.dagen.find((x) => x.datum === d)!;
           const eq = i.equipment.filter((e) => e.dag === d);
+          const soort = dagSoort(ri, dag);
           return (
-            <div key={d} className="mp-balk-dag">
+            <div key={d} className={`mp-balk-dag is-${soort}`} title={soort === "werk" ? "Werk" : soort === "reis" ? "Reisdag" : "Werk en reis"}>
               <i>{dag.fase}</i>
+              {ri.verblijf === "Hotel" && reizenOp(i, d).map((r) => <ReisChip key={r.id} r={r} />)}
               {eq.map((e) => <Eq key={e.id} e={e} />)}
             </div>
           );
         })}
       </div>
-      {(heleInzet.length > 0 || signalen.length > 0) && (
+      {(heleInzet.length > 0 || signalen.length > 0 || hotelsHier.length > 0) && (
         <div className="mp-balk-voet">
+          {hotelsHier.map((h) => <HotelChip key={h.id} h={h} />)}
           {heleInzet.map((e) => <Eq key={e.id} e={e} />)}
           {signalen.map((s) => <span key={s.tekst} className={`mp-signaal is-${s.tone}`}><Icon name="alert" />{s.tekst}</span>)}
           {open > 0 && eersteSeg && <span className="mp-sr">{open} equipment nog niet bevestigd</span>}
@@ -544,6 +553,7 @@ function Eq({ e }: { e: Equipment }) {
 function Legenda() {
   return (
     <div className="mp-legenda caption fx-muted" aria-label="Legenda">
+      <span><span className="mp-strook is-werk" /> werk <span className="mp-strook is-reis" /> reis <span className="mp-strook is-werk-reis" /> werk en reis</span>
       <span><span className="mp-eq is-ok"><Icon name="check-circle" />Bevestigd</span></span>
       <span><span className="mp-eq is-open"><Icon name="clock" />Nog niet bevestigd</span></span>
       <span><span className="mp-tag">Vast</span> vast afgesproken met de klant</span>
@@ -716,6 +726,8 @@ function InzetPaneel({ ctx, id, teams, onClose }: { ctx: Ctx; id: string; teams:
           </Alert>
         )}
       </section>
+
+      <ReisPaneelSectie inzet={i} project={p} leden={team?.leden ?? []} mensen={ctx.mensen} bewaar={bewaar} />
 
       <section className="mp-sectie">
         <div className="mp-sectie-kop">

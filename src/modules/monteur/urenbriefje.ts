@@ -3,6 +3,7 @@
 import type { Montageproject } from "../../core/data/exports";
 import { AANREIS, THUISREIS, plusDagen, weekDagen, type Dag } from "../montageplanning/model";
 import { weekVanMonteur, type Publicatie } from "../montageplanning/publicatie";
+import { hotelOp, reizenVoor, type Reis } from "../montageplanning/reis";
 
 export const GEREISD = ["Nee", "Ja, bus/auto", "Ja, vlucht/trein/boot/anders"] as const;
 export const CHAUFFEUR = ["Nee", "Ja, de hele reis", "Ja, 1/2 van de reis", "Ja, 1/3 van de reis"] as const;
@@ -109,7 +110,9 @@ export const leegBlok = (x: Partial<Tijdblok> = {}): Tijdblok => ({
 });
 
 /** Reismiddel als voorstel: binnen NL, DE en BE met de bus, verder weg vrij te kiezen (leeg = planner weet het niet). */
-const reisVoorstel = (p?: Montageproject): Gereisd => (p && ["NL", "DE", "BE"].includes(p.land) ? "Ja, bus/auto" : "Ja, vlucht/trein/boot/anders");
+const reisVoorstel = (p?: Montageproject, r?: Reis): Gereisd =>
+  r ? (r.vervoer === "Bus" || r.vervoer === "Auto" ? "Ja, bus/auto" : "Ja, vlucht/trein/boot/anders")
+    : p && ["NL", "DE", "BE"].includes(p.land) ? "Ja, bus/auto" : "Ja, vlucht/trein/boot/anders";
 
 /**
  * Maakt een urenbriefje op basis van de gepubliceerde week:
@@ -127,21 +130,28 @@ export function vulVooraf(pub: Publicatie | undefined, pnr: string, week: string
     for (const { i, fase } of mijn?.afwezig ? [] : opDag(datum)) {
       const p = projecten.get(i.projectnummer);
       const basis = { projectnummer: i.projectnummer, projectnaam: p ? `${p.plaats} (${p.land})` : i.projectnummer, bouwleider: bl, uitPlanning: true };
+      // Reis die de planning op deze dag heeft vastgelegd (vervoer en tijden).
+      const reizen = reizenVoor(i, pnr).filter((r) => r.datum === datum);
+      const heen = reizen.find((r) => r.soort === "Heenreis");
+      const terug = reizen.find((r) => r.soort === "Terugreis");
+      const reisOpm = (r: Reis | undefined, s: string) => [s, r && r.vervoer !== "Bus" && r.vervoer !== "Auto" ? r.details : ""].filter(Boolean).join(", ");
       if (fase === AANREIS) {
-        blokken.push(leegBlok({ ...basis, gereisd: reisVoorstel(p), opmerking: "Aanreis" }));
+        blokken.push(leegBlok({ ...basis, van: heen?.vertrek ?? "", tot: heen?.aankomst ?? "", gereisd: reisVoorstel(p, heen), opmerking: reisOpm(heen, "Aanreis") }));
         continue;
       }
+      if (heen) blokken.push(leegBlok({ ...basis, van: heen.vertrek, tot: heen.aankomst, gereisd: reisVoorstel(p, heen), opmerking: reisOpm(heen, "Heenreis") }));
       blokken.push(leegBlok({ ...basis, van: STANDAARD_VAN, tot: STANDAARD_TOT, opmerking: fase.replace(/ \+ thuisreis$/i, "") }));
-      if (/thuisreis$/i.test(fase)) blokken.push(leegBlok({ ...basis, van: STANDAARD_TOT, gereisd: reisVoorstel(p), opmerking: THUISREIS }));
+      if (/thuisreis$/i.test(fase) || terug) blokken.push(leegBlok({ ...basis, van: terug?.vertrek || STANDAARD_TOT, tot: terug?.aankomst ?? "", gereisd: reisVoorstel(p, terug), opmerking: reisOpm(terug, THUISREIS) }));
     }
     return { datum, blokken: blokken.slice(0, MAX_BLOKKEN), hotel: false, priveKm: 0 };
   });
   // Hotel: buitenlands project dat de volgende dag doorloopt.
   dagen.forEach((d, k) => {
     const morgen = dagen[k + 1]?.datum ?? plusDagen(d.datum, 1);
-    const vandaagPrj = opDag(d.datum).map((x) => x.i.projectnummer);
     const morgenPrj = new Set(opDag(morgen).map((x) => x.i.projectnummer));
-    d.hotel = vandaagPrj.some((nr) => morgenPrj.has(nr) && projecten.get(nr)?.land !== "NL");
+    // Vastgelegd hotel van de planning; bij oude planningen zonder verblijfskeuze: buitenland en morgen hetzelfde project.
+    const inzetVandaag = opDag(d.datum).map((x) => x.i);
+    d.hotel = inzetVandaag.some((i) => (i.verblijf ? !!hotelOp(i, d.datum, pnr) : morgenPrj.has(i.projectnummer) && projecten.get(i.projectnummer)?.land !== "NL"));
   });
   return {
     id: `${week}|${pnr}`, week, personeelsnummer: pnr, team: mijn?.team?.nummer, startpunt: "Huis", dagen, status: "concept", bronVersie: pub?.versie,
