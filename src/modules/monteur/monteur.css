@@ -104,3 +104,82 @@
 .mt-reislijst .mt-eq-status { color: var(--warning); }
 .mt-reis-icoon { color: var(--accent); flex: none; }
 .mt-bijlagen { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: 6px; }
+
+/* Mijn week, compact: Vandaag bovenaan, daaronder de weekplanning als lijst */
+.mt-teamregel { margin: 0; color: var(--text-muted); }
+.mt-teamregel b { color: var(--text); }
+.mt-vandaag { padding: var(--space-4); background: var(--brand-soft); border-radius: var(--radius-lg); }
+.mt-vandaag .mt-vrij { background: var(--surface); }
+.mt-week { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-3); padding-top: var(--space-4); border-top: 2px solid var(--border); }
+.mt-week-titel { margin: 0; font: 700 13px/18px var(--font-sans); text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); }
+.mt-weeklijst { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); overflow: hidden; }
+.mt-wdag { display: grid; grid-template-columns: 150px 1fr; gap: var(--space-3); padding: 10px var(--space-3); border-bottom: 1px solid var(--border); }
+.mt-wdag:last-child { border-bottom: 0; }
+.mt-wdag.is-today { background: var(--brand-soft); box-shadow: inset 4px 0 0 var(--brand); }
+.mt-wdag.is-weekend { background: var(--surface-sunken); }
+.mt-wdag-kop { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; color: var(--text); text-decoration: none; min-height: 44px; }
+.mt-wdag-kop b { font-weight: 650; }
+.mt-wdag-kop b::first-letter { text-transform: uppercase; }
+.mt-wdag.is-weekend .mt-wdag-kop b { color: var(--text-muted); }
+.mt-wdag-kop:hover b { text-decoration: underline; }
+.mt-vandaag-tag { font: 700 10px/1 var(--font-sans); text-transform: uppercase; letter-spacing: .03em; padding: 3px 6px; border-radius: var(--radius-pill); background: var(--brand); color: var(--on-brand); }
+.mt-wdag-uren { font: 600 13px/18px var(--font-sans); color: var(--success); font-variant-numeric: tabular-nums; }
+.mt-wdag-open { display: inline-flex; align-items: center; gap: 4px; font: 600 12px/16px var(--font-sans); color: var(--warning); }
+.mt-wdag-open .fx-icon { width: 14px; height: 14px; }
+.mt-wregels { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.mt-wregel { appearance: none; width: 100%; text-align: left; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--brand); border-radius: var(--radius-md); padding: 8px 10px; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--space-2); align-items: center; min-height: 44px; }
+.mt-wregel:hover { border-color: var(--brand); }
+.mt-wregel:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.mt-wregel.is-reis { border-left-color: var(--accent); }
+.mt-wregel.is-reis-werk, .mt-wregel.is-werk-reis { border-left-color: var(--accent); }
+.mt-wregel-nr { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mt-wregel-plaats { justify-self: end; }
+.mt-wregel-plaats, .mt-wregel-product { font-size: 14px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mt-soort { justify-self: end; font: 650 12px/18px var(--font-sans); padding: 1px 8px; border-radius: var(--radius-pill); background: var(--brand-soft); color: var(--brand-soft-text); white-space: nowrap; }
+.mt-soort.is-reis, .mt-soort.is-reis-werk, .mt-soort.is-werk-reis { background: var(--accent-soft); color: var(--accent); }
+.mt-gewijzigd { grid-column: 1 / -1; justify-self: start; font: 650 11px/16px var(--font-sans); color: var(--warning); }
+.mt-wvrij { margin: 0; align-self: center; }
+.mt-hoofdletter::first-letter { text-transform: uppercase; }
+@media (max-width: 560px) { .mt-wdag { grid-template-columns: 1fr; gap: var(--space-2); } .mt-wdag-kop { flex-direction: row; flex-wrap: wrap; align-items: center; min-height: 0; } }
+
+/* Uren: klokken, invullen en extra werk */
+.mt-uren-kop { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.mt-uren-totaal { font-size: 15px; color: var(--text-muted); }
+.mt-uren-totaal b { color: var(--text); font-variant-numeric: tabular-nums; }
+.mt-klok-loopt { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-md); background: var(--success-soft); border: 1px solid var(--success); }
+.mt-klok-loopt > div { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.mt-puls { width: 12px; height: 12px; border-radius: 50%; background: var(--success); flex: none; animation: mt-puls 1.6s ease-in-out infinite; }
+@keyframes mt-puls { 50% { opacity: .35; transform: scale(.8); } }
+@media (prefers-reduced-motion: reduce) { .mt-puls { animation: none; } }
+.mt-klokorders { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.mt-klokorders li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) 0; border-bottom: 1px solid var(--border); }
+.mt-klokorders li:last-child { border-bottom: 0; }
+.mt-klokorder-naam .fx-code { font-size: 12px; color: var(--text-muted); }
+.mt-regels { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.mt-regels li { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto auto; gap: var(--space-2); align-items: center; padding: 8px 10px; border-radius: var(--radius-md); border: 1px solid var(--border); border-left: 4px solid var(--brand); }
+.mt-regels li.is-reis { border-left-color: var(--accent); }
+.mt-regels li.is-loopt { background: var(--success-soft); }
+.mt-regel-tijd, .mt-regel-duur { font-variant-numeric: tabular-nums; font-weight: 600; }
+.mt-regel-wat { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+.mt-regel-oms { flex-basis: 100%; }
+.mt-extra { font: 700 10px/1 var(--font-sans); text-transform: uppercase; letter-spacing: .03em; padding: 3px 6px; border-radius: var(--radius-pill); background: var(--warning-soft); color: var(--warning); }
+.mt-regel-edit { appearance: none; border: 0; background: none; color: var(--brand-text); font: 600 14px/1 var(--font-sans); cursor: pointer; min-height: 36px; padding: 0 4px; }
+@media (max-width: 560px) { .mt-regels li { grid-template-columns: auto 1fr auto; } .mt-regel-wat { grid-column: 1 / -1; grid-row: 2; } }
+.mt-geen { margin: 0; }
+.mt-form { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--brand); border-radius: var(--radius-md); background: var(--surface-sunken); }
+.mt-form-kop { display: flex; align-items: center; gap: var(--space-2); }
+.mt-form-velden { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.mt-form-velden .fx-input, .mt-form-velden .fx-select { height: 44px; font-size: 15px; }
+.mt-vol { grid-column: 1 / -1; }
+.mt-segment { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.mt-segment button { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; font: 600 15px/1 var(--font-sans); color: var(--text-muted); cursor: pointer; }
+.mt-segment button.is-aan { background: var(--brand-soft); color: var(--brand-soft-text); border-color: var(--brand); }
+.mt-check { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: 15px; align-self: end; }
+.mt-check input { width: 22px; height: 22px; accent-color: var(--brand); }
+.mt-fouten { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; color: var(--danger); font-weight: 600; font-size: 14px; }
+.mt-fouten li { display: flex; align-items: center; gap: 6px; }
+.mt-opm { display: flex; flex-direction: column; gap: var(--space-2); }
+.mt-opm-lijst { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.mt-opm-lijst li { display: flex; flex-direction: column; gap: 2px; padding: var(--space-2) var(--space-3); background: var(--surface-sunken); border-radius: var(--radius-md); }
+.mt-opm-nieuw { display: flex; gap: var(--space-2); align-items: flex-end; }
+.mt-opm-nieuw .fx-textarea { flex: 1; min-height: 48px; }

@@ -3,23 +3,26 @@
 import { useEffect, useState } from "react";
 import { Alert, Button, Icon, StatusBadge } from "../../brand";
 import { useSession } from "../../app/session";
-import { navigate } from "../../app/router";
-import { uren } from "../../app/format";
+import { href, navigate } from "../../app/router";
+import { uren as urenFmt } from "../../app/format";
 import type { Medewerker, Montageproject } from "../../core/data/exports";
 import { AANREIS, dagVan, isWeekend, isoWeek, maandagVan, naarDate, plusDagen, weekDagen, weekSleutel, type Dag, type Equipment, type Inzet } from "../montageplanning/model";
 import { weekVanMonteur, type Publicatie } from "../montageplanning/publicatie";
 import { usePlanning } from "../montageplanning/usePlanning";
 import { useDemoPlanning } from "../montageplanning/demo";
-import { UrenbriefjeKaart, UrenbriefjePage } from "./UrenbriefjePage";
+import { UrenbriefjePage } from "./UrenbriefjePage";
+import { useUren, type Uren } from "./useUren";
+import { kanInvullen, totaal, urenTekst } from "./uren";
+import { Opmerkingen, UrenDag } from "./UrenDag";
 import "./monteur.css";
 import { openBijlage } from "../../core/bijlagen";
-import { nachten, reisRond, reizenVoor, verblijfVan, type BijlageRef } from "../montageplanning/reis";
+import { dagSoort, nachten, reisRond, reizenVoor, verblijfVan, type BijlageRef, type DagSoort } from "../montageplanning/reis";
 import { reisSamenvatting } from "../montageplanning/ReisSectie";
 import { HotelIcoon, VervoerIcoon } from "../montageplanning/ReisIcoon";
 
 const vandaag = () => dagVan(new Date());
 const datumLang = (d: Dag) => naarDate(d).toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
-const datumKort = (d: Dag) => naarDate(d).toLocaleDateString("nl-NL", { day: "numeric", month: "short" });
+const datumKort = (d: Dag, dag = false) => naarDate(d).toLocaleDateString("nl-NL", dag ? { weekday: "short", day: "numeric", month: "short" } : { day: "numeric", month: "short" });
 const naam = (m?: Medewerker) => (m ? `${m.voornaam} ${m.achternaam}` : "Onbekend");
 const LAND: Record<string, string> = { NL: "Nederland", DE: "Duitsland", BE: "België", PL: "Polen", FR: "Frankrijk", DK: "Denemarken" };
 
@@ -35,12 +38,13 @@ function useMonteur(monteurs: Medewerker[]) {
 export function MonteurPage({ path }: { path: string }) {
   const { data } = useSession();
   const planning = usePlanning();
+  const uren = useUren();
   useDemoPlanning(planning);
   const rows = data?.rows;
   const monteurs = (rows?.medewerkers ?? []).filter((m) => m.afdeling === "Montage");
   const { pnr, eigen, setGekozen } = useMonteur(monteurs);
 
-  if (!rows || !planning.geladen) return <p className="fx-muted">Planning laden…</p>;
+  if (!rows || !planning.geladen || !uren.geladen) return <p className="fx-muted">Planning laden…</p>;
   const projectnr = decodeURIComponent(path.split("/project/")[1] ?? "");
   const projecten = new Map(rows.montageprojecten.map((p) => [p.projectnummer, p]));
   const mensen = new Map(rows.medewerkers.map((m) => [m.personeelsnummer, m]));
@@ -63,7 +67,11 @@ export function MonteurPage({ path }: { path: string }) {
     );
   }
   if (projectnr) {
-    return <ProjectDetail p={projecten.get(projectnr)} nr={projectnr} pnr={pnr} publicaties={planning.publicaties} mensen={mensen} />;
+    return <ProjectDetail p={projecten.get(projectnr)} nr={projectnr} pnr={pnr} publicaties={planning.publicaties} mensen={mensen} uren={uren} projecten={projecten} />;
+  }
+  const dag = /^\/monteur\/dag\/(\d{4}-\d{2}-\d{2})/.exec(path)?.[1];
+  if (dag && pnr) {
+    return <div className="mt">{kiezer}<DagPagina key={pnr} pnr={pnr} datum={dag} publicaties={planning.publicaties} projecten={projecten} mensen={mensen} uren={uren} /></div>;
   }
   if (!planning.publicaties.length) {
     return (
@@ -73,12 +81,19 @@ export function MonteurPage({ path }: { path: string }) {
       </div>
     );
   }
-  return <MijnWeek pnr={pnr!} kiezer={kiezer} publicaties={planning.publicaties} projecten={projecten} mensen={mensen} />;
+  return <MijnWeek pnr={pnr!} kiezer={kiezer} publicaties={planning.publicaties} projecten={projecten} mensen={mensen} uren={uren} />;
 }
 
 // ---- Mijn week -------------------------------------------------------------------------
-function MijnWeek({ pnr, kiezer, publicaties, projecten, mensen }: {
-  pnr: string; kiezer: React.ReactNode; publicaties: Publicatie[]; projecten: Map<string, Montageproject>; mensen: Map<string, Medewerker>;
+const SOORT_LABEL: Record<DagSoort, string> = { werk: "Werk", reis: "Reisdag", "reis-werk": "Reis + werk", "werk-reis": "Werk + reis" };
+
+function soortVan(i: Inzet, d: Dag, p?: Montageproject): DagSoort {
+  const dag = i.dagen.find((x) => x.datum === d);
+  return dag ? dagSoort({ ...i, verblijf: verblijfVan(i, p) }, dag) : "werk";
+}
+
+function MijnWeek({ pnr, kiezer, publicaties, projecten, mensen, uren }: {
+  pnr: string; kiezer: React.ReactNode; publicaties: Publicatie[]; projecten: Map<string, Montageproject>; mensen: Map<string, Medewerker>; uren: Uren;
 }) {
   const [maandag, setMaandag] = useState(() => maandagVan(vandaag()));
   useEffect(() => { window.scrollTo(0, 0); }, [maandag]);
@@ -90,6 +105,7 @@ function MijnWeek({ pnr, kiezer, publicaties, projecten, mensen }: {
   const { week: kw } = isoWeek(maandag);
   const opDag = (d: Dag) => (mijn?.inzet ?? []).filter((i) => i.dagen.some((x) => x.datum === d));
   const vandaagItems = dagen.includes(vd) ? opDag(vd) : [];
+  const urenOp = (d: Dag) => uren.regels.filter((r) => r.personeelsnummer === pnr && r.datum === d);
 
   return (
     <div className="mt">
@@ -108,48 +124,90 @@ function MijnWeek({ pnr, kiezer, publicaties, projecten, mensen }: {
       {pub && !mijn?.afwezig && !mijn?.team && <Alert tone="info" title="Je bent deze week niet ingedeeld">Neem contact op met de planning als dat niet klopt.</Alert>}
 
       {pub && mijn?.team && (
-        <section className="mt-team" aria-label="Jouw team">
-          <div>
-            <span className="label fx-muted">Jouw team</span>
-            <div className="h3">Team {mijn.team.nummer}{mijn.team.voertuig ? ` · ${mijn.team.voertuig}` : ""}</div>
-          </div>
-          <ul className="mt-leden">
-            {mijn.team.leden.map((l) => (
-              <li key={l} className={l === mijn.team!.bouwleider ? "is-bl" : ""}>
-                {naam(mensen.get(l))}{l === pnr ? " (jij)" : ""}{l === mijn.team!.bouwleider ? <span className="mt-bl">Bouwleider</span> : null}
-              </li>
-            ))}
-          </ul>
-          <span className="caption fx-muted">Gepubliceerd {new Date(pub.gepubliceerdOp).toLocaleString("nl-NL", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
-        </section>
+        <p className="mt-teamregel body-sm">
+          <b>Team {mijn.team.nummer}</b>{mijn.team.voertuig ? ` · ${mijn.team.voertuig}` : ""} · {mijn.team.leden.map((l) => `${mensen.get(l)?.voornaam ?? l}${l === mijn.team!.bouwleider ? " (bouwleider)" : ""}${l === pnr ? " (jij)" : ""}`).join(", ")}
+        </p>
       )}
 
-      {pub && mijn?.team && <UrenbriefjeKaart week={week} pnr={pnr} />}
-
-      {vandaagItems.length > 0 && (
+      {dagen.includes(vd) && pub && mijn?.team && (
         <section className="mt-vandaag" aria-label="Vandaag">
-          <h2 className="label">Vandaag</h2>
-          {vandaagItems.map((i) => <OrderKaart key={i.id} i={i} d={vd} p={projecten.get(i.projectnummer)} groot gewijzigd={pub!.gewijzigd.includes(i.id)} />)}
+          <h2 className="label">Vandaag · {datumLang(vd)}</h2>
+          {vandaagItems.map((i) => <OrderKaart key={i.id} i={i} d={vd} p={projecten.get(i.projectnummer)} groot gewijzigd={pub.gewijzigd.includes(i.id)} />)}
+          {!vandaagItems.length && <p className="body mt-vrij">{isWeekend(vd) ? "Weekend. Niets ingepland." : "Vandaag niets ingepland."}</p>}
+          <UrenDag pnr={pnr} datum={vd} orders={vandaagItems.map((i) => ({ i, p: projecten.get(i.projectnummer) }))} uren={uren} projecten={projecten} titel="Uren vandaag" />
         </section>
       )}
 
       {pub && mijn?.team && (
-        <ol className="mt-dagen">
-          {dagen.map((d) => {
-            const items = opDag(d);
-            return (
-              <li key={d} className={`mt-dag ${d === vd ? "is-today" : ""} ${isWeekend(d) ? "is-weekend" : ""}`}>
-                <div className="mt-dagkop">
-                  <b>{datumLang(d)}</b>
-                  {d === vd && <StatusBadge tone="active">Vandaag</StatusBadge>}
-                </div>
-                {items.length ? items.map((i) => <OrderKaart key={i.id} i={i} d={d} p={projecten.get(i.projectnummer)} gewijzigd={pub.gewijzigd.includes(i.id)} />)
-                  : <p className="body-sm fx-muted mt-vrij">{isWeekend(d) ? "Weekend" : "Niets ingepland"}</p>}
-              </li>
-            );
-          })}
-        </ol>
+        <section className="mt-week" aria-label="Weekplanning">
+          <h2 className="mt-week-titel">Weekplanning</h2>
+          <ol className="mt-weeklijst">
+            {dagen.map((d) => {
+              const items = opDag(d);
+              const geklokt = totaal(urenOp(d), uren.nu).totaal;
+              const aanvullen = kanInvullen(d, uren.nu) && d < vd && items.length > 0 && !geklokt;
+              return (
+                <li key={d} className={`mt-wdag ${d === vd ? "is-today" : ""} ${isWeekend(d) ? "is-weekend" : ""} ${d < vd ? "is-voorbij" : ""}`}>
+                  <a className="mt-wdag-kop" href={href(`/monteur/dag/${d}`)}>
+                    <b>{datumKort(d, true)}</b>
+                    {d === vd && <span className="mt-vandaag-tag">Vandaag</span>}
+                    {geklokt > 0 && <span className="mt-wdag-uren">{urenTekst(geklokt)}</span>}
+                    {aanvullen && <span className="mt-wdag-open"><Icon name="alert" />Uren aanvullen</span>}
+                  </a>
+                  {items.length ? (
+                    <ul className="mt-wregels">
+                      {items.map((i) => {
+                        const p = projecten.get(i.projectnummer);
+                        const soort = soortVan(i, d, p);
+                        return (
+                          <li key={i.id}>
+                            <button type="button" className={`mt-wregel is-${soort}`} onClick={() => navigate(`/monteur/project/${encodeURIComponent(i.projectnummer)}`)}>
+                              <span className="mt-wregel-nr"><span className="fx-code">{i.projectnummer}</span> {p?.klant ?? ""}</span>
+                              <span className="mt-wregel-plaats">{p ? `${p.plaats} (${p.land})` : ""}</span>
+                              <span className="mt-wregel-product">{p?.omschrijving ?? ""}</span>
+                              <span className={`mt-soort is-${soort}`}>{SOORT_LABEL[soort]}</span>
+                              {pub.gewijzigd.includes(i.id) && <span className="mt-gewijzigd">Gewijzigd</span>}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : <p className="body-sm fx-muted mt-wvrij">{isWeekend(d) ? "Weekend" : "Niets ingepland"}</p>}
+                </li>
+              );
+            })}
+          </ol>
+        </section>
       )}
+    </div>
+  );
+}
+
+// ---- Eén dag: uren en opmerkingen ---------------------------------------------------------
+function DagPagina({ pnr, datum, publicaties, projecten, mensen, uren }: {
+  pnr: string; datum: Dag; publicaties: Publicatie[]; projecten: Map<string, Montageproject>; mensen: Map<string, Medewerker>; uren: Uren;
+}) {
+  useEffect(() => { window.scrollTo(0, 0); }, [datum]);
+  const pub = publicaties.find((p) => p.id === weekSleutel(maandagVan(datum)));
+  const mijn = weekVanMonteur(pub, pnr);
+  const orders = (mijn?.inzet ?? []).filter((i) => i.dagen.some((x) => x.datum === datum)).map((i) => ({ i, p: projecten.get(i.projectnummer) }));
+  const naamMij = naam(mensen.get(pnr));
+  return (
+    <div className="mt">
+      <div><Button variant="quiet" onClick={() => navigate("/monteur")}><span className="mt-terug"><Icon name="chevron-right" /></span>Terug naar mijn week</Button></div>
+      <div className="mt-weekkop">
+        <span className="mt-prev"><Button variant="secondary" icon="chevron-right" label="Vorige dag" onClick={() => navigate(`/monteur/dag/${plusDagen(datum, -1)}`)} /></span>
+        <div className="mt-weektitel"><span className="h2 mt-hoofdletter">{datumLang(datum)}</span>{datum === vandaag() && <span className="body-sm fx-muted">Vandaag</span>}</div>
+        <Button variant="secondary" icon="chevron-right" label="Volgende dag" onClick={() => navigate(`/monteur/dag/${plusDagen(datum, 1)}`)} />
+      </div>
+      {orders.map(({ i, p }) => <OrderKaart key={i.id} i={i} d={datum} p={p} />)}
+      {!orders.length && <p className="body mt-vrij">Niets ingepland op deze dag.</p>}
+      <UrenDag pnr={pnr} datum={datum} orders={orders} uren={uren} projecten={projecten} />
+      {orders.map(({ i, p }) => (
+        <section key={i.id} className="mt-blok">
+          <Opmerkingen projectnummer={i.projectnummer} datum={datum} pnr={pnr} naam={naamMij} uren={uren} titel={`Opmerkingen · ${p ? p.plaats : i.projectnummer}`} />
+        </section>
+      ))}
     </div>
   );
 }
@@ -243,7 +301,9 @@ function BijlageKnoppen({ lijst }: { lijst: BijlageRef[] }) {
 }
 
 // ---- Orderinformatie ---------------------------------------------------------------------
-function ProjectDetail({ p, nr, pnr, publicaties, mensen }: { p?: Montageproject; nr: string; pnr?: string; publicaties: Publicatie[]; mensen: Map<string, Medewerker> }) {
+function ProjectDetail({ p, nr, pnr, publicaties, mensen, uren, projecten }: {
+  p?: Montageproject; nr: string; pnr?: string; publicaties: Publicatie[]; mensen: Map<string, Medewerker>; uren: Uren; projecten: Map<string, Montageproject>;
+}) {
   useEffect(() => { window.scrollTo(0, 0); }, [nr]);
   // VC-uren zijn alleen voor de planning, niet voor monteurs.
   const { user } = useSession();
@@ -259,6 +319,7 @@ function ProjectDetail({ p, nr, pnr, publicaties, mensen }: { p?: Montageproject
   const team = laatste?.pub.teams.find((t) => t.nummer === laatste.i.team);
   const notities = [...new Set(toon.map(({ i }) => i.notitie).filter(Boolean))];
   const eq = laatste?.i.equipment ?? [];
+  const vandaagInzet = toon.find(({ i }) => i.dagen.some((d) => d.datum === vandaag()))?.i;
   const adres = p ? `${p.postcode ?? ""} ${p.plaats}, ${LAND[p.land] ?? p.land}`.trim() : "";
 
   return (
@@ -278,9 +339,10 @@ function ProjectDetail({ p, nr, pnr, publicaties, mensen }: { p?: Montageproject
               <a className="fx-btn fx-btn-secondary" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adres)}`} target="_blank" rel="noreferrer">
                 <Icon name="truck" />Route
               </a>
-              <Button variant="secondary" icon="clock" disabled>Uren klokken (volgt)</Button>
             </div>
           </section>
+
+          {pnr && vandaagInzet && <UrenDag pnr={pnr} datum={vandaag()} orders={[{ i: vandaagInzet, p }]} uren={uren} projecten={projecten} titel="Uren vandaag" />}
 
           <section className="mt-blok">
             <h3 className="h3">Order</h3>
@@ -291,7 +353,7 @@ function ProjectDetail({ p, nr, pnr, publicaties, mensen }: { p?: Montageproject
               <div><dt className="label">Silo</dt><dd>{p.silo ?? "–"}</dd></div>
               <div><dt className="label">Soort</dt><dd>{p.soort}</dd></div>
               <div><dt className="label">Materiaal op locatie</dt><dd>{datumLang(dagVan(p.gewensteStart))}</dd></div>
-              {magVcZien && <div><dt className="label">Begrote uren (alleen planner)</dt><dd>{uren(p.vcUrenWerk)} werk · {uren(p.vcUrenReis)} reis</dd></div>}
+              {magVcZien && <div><dt className="label">Begrote uren (alleen planner)</dt><dd>{urenFmt(p.vcUrenWerk)} werk · {urenFmt(p.vcUrenReis)} reis</dd></div>}
               <div><dt className="label">Werkvoorbereider</dt><dd>{p.werkvoorbereider ?? "–"}</dd></div>
             </dl>
             {p.opmerking && <p className="body-sm mt-opmerking"><Icon name="file" />{p.opmerking}</p>}
@@ -330,6 +392,12 @@ function ProjectDetail({ p, nr, pnr, publicaties, mensen }: { p?: Montageproject
             <h3 className="h3">Equipment</h3>
             {eq.length ? <EqLijst eq={eq} /> : <p className="body-sm fx-muted">Geen equipment ingepland.</p>}
           </section>
+
+          {pnr && (
+            <section className="mt-blok">
+              <Opmerkingen projectnummer={nr} pnr={pnr} naam={naam(mensen.get(pnr))} uren={uren} titel="Opmerkingen bij deze order" />
+            </section>
+          )}
 
           <section className="mt-blok mt-volgt">
             <h3 className="h3">Tekeningen en paklijst</h3>
