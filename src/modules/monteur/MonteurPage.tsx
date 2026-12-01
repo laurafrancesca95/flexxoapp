@@ -14,6 +14,7 @@ import { UrenbriefjePage } from "./UrenbriefjePage";
 import { useUren, type Uren } from "./useUren";
 import { kanInvullen, totaal, urenTekst } from "./uren";
 import { Opmerkingen, UrenDag } from "./UrenDag";
+import { BouwdagrapportPage, RapportKaart } from "./BouwdagrapportPage";
 import "./monteur.css";
 import { openBijlage } from "../../core/bijlagen";
 import { dagSoort, nachten, reisRond, reizenVoor, verblijfVan, type BijlageRef, type DagSoort } from "../montageplanning/reis";
@@ -68,6 +69,10 @@ export function MonteurPage({ path }: { path: string }) {
   }
   if (projectnr) {
     return <ProjectDetail p={projecten.get(projectnr)} nr={projectnr} pnr={pnr} publicaties={planning.publicaties} mensen={mensen} uren={uren} projecten={projecten} />;
+  }
+  const rapport = /^\/monteur\/rapport\/([^/]+)\/(\d{4}-\d{2}-\d{2})/.exec(path);
+  if (rapport && pnr) {
+    return <BouwdagrapportPage key={pnr} pnr={pnr} projectnummer={decodeURIComponent(rapport[1])} datum={rapport[2]} publicaties={planning.publicaties} projecten={projecten} mensen={mensen} uren={uren} />;
   }
   const dag = /^\/monteur\/dag\/(\d{4}-\d{2}-\d{2})/.exec(path)?.[1];
   if (dag && pnr) {
@@ -135,6 +140,7 @@ function MijnWeek({ pnr, kiezer, publicaties, projecten, mensen, uren }: {
           {vandaagItems.map((i) => <OrderKaart key={i.id} i={i} d={vd} p={projecten.get(i.projectnummer)} groot gewijzigd={pub.gewijzigd.includes(i.id)} />)}
           {!vandaagItems.length && <p className="body mt-vrij">{isWeekend(vd) ? "Weekend. Niets ingepland." : "Vandaag niets ingepland."}</p>}
           <UrenDag pnr={pnr} datum={vd} orders={vandaagItems.map((i) => ({ i, p: projecten.get(i.projectnummer) }))} uren={uren} projecten={projecten} titel="Uren vandaag" />
+          {vandaagItems.map((i) => <RapportKaart key={i.id} projectnummer={i.projectnummer} datum={vd} p={projecten.get(i.projectnummer)} uren={uren} />)}
         </section>
       )}
 
@@ -203,6 +209,7 @@ function DagPagina({ pnr, datum, publicaties, projecten, mensen, uren }: {
       {orders.map(({ i, p }) => <OrderKaart key={i.id} i={i} d={datum} p={p} />)}
       {!orders.length && <p className="body mt-vrij">Niets ingepland op deze dag.</p>}
       <UrenDag pnr={pnr} datum={datum} orders={orders} uren={uren} projecten={projecten} />
+      {orders.map(({ i, p }) => <RapportKaart key={`r${i.id}`} projectnummer={i.projectnummer} datum={datum} p={p} uren={uren} />)}
       {orders.map(({ i, p }) => (
         <section key={i.id} className="mt-blok">
           <Opmerkingen projectnummer={i.projectnummer} datum={datum} pnr={pnr} naam={naamMij} uren={uren} titel={`Opmerkingen · ${p ? p.plaats : i.projectnummer}`} />

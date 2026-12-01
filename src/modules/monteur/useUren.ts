@@ -2,28 +2,33 @@
 import { useCallback, useEffect, useState } from "react";
 import { store } from "../../core/store";
 import type { Opmerking, Uurregel } from "./uren";
+import type { Bouwdagrapport } from "./bouwdagrapport";
 
-const C = { uren: "mt-uren", opmerkingen: "mt-opmerkingen" } as const;
+const C = { uren: "mt-uren", opmerkingen: "mt-opmerkingen", rapporten: "mt-bouwdagrapporten" } as const;
 
 export interface Uren {
   geladen: boolean;
   regels: Uurregel[];
   opmerkingen: Opmerking[];
+  rapporten: Bouwdagrapport[];
   /** Wordt elke 30 seconden ververst zolang er een klok loopt. */
   nu: Date;
   bewaar(r: Uurregel | Uurregel[]): Promise<void>;
   verwijder(id: string): Promise<void>;
   opmerk(o: Opmerking): Promise<void>;
+  bewaarRapport(r: Bouwdagrapport): Promise<void>;
 }
 
 export function useUren(): Uren {
   const [geladen, setGeladen] = useState(false);
   const [regels, setRegels] = useState<Uurregel[]>([]);
   const [opmerkingen, setOpmerkingen] = useState<Opmerking[]>([]);
+  const [rapporten, setRapporten] = useState<Bouwdagrapport[]>([]);
   const [nu, setNu] = useState(() => new Date());
 
   const laad = useCallback(async () => {
-    const [r, o] = await Promise.all([store.get<Uurregel>(C.uren), store.get<Opmerking>(C.opmerkingen)]);
+    const [r, o, b] = await Promise.all([store.get<Uurregel>(C.uren), store.get<Opmerking>(C.opmerkingen), store.get<Bouwdagrapport>(C.rapporten)]);
+    setRapporten(b);
     setRegels(r);
     setOpmerkingen(o);
     setGeladen(true);
@@ -38,7 +43,7 @@ export function useUren(): Uren {
   }, [looptIets]);
 
   return {
-    geladen, regels, opmerkingen, nu,
+    geladen, regels, opmerkingen, rapporten, nu,
     async bewaar(x) {
       const lijst = Array.isArray(x) ? x : [x];
       for (const r of lijst) await store.put(C.uren, r);
@@ -53,6 +58,10 @@ export function useUren(): Uren {
     async opmerk(o) {
       await store.put(C.opmerkingen, o);
       setOpmerkingen((cur) => [...cur.filter((x) => x.id !== o.id), o]);
+    },
+    async bewaarRapport(r) {
+      await store.put(C.rapporten, r);
+      setRapporten((cur) => [...cur.filter((x) => x.id !== r.id), r]);
     },
   };
 }
