@@ -19,7 +19,7 @@ FlexxoApp leest de automatische Excel-exports uit Bemet. In de testfase zijn dat
 
 `Bemet_Projecten.xlsx` · Alle lopende projecten met status, data en voorcalculatie-uren (VC-uren).
 
-Gebruikt door: Montageplanning, Montage, Logistiek, Productie, Productieplanning
+Gebruikt door: Montageplanning, Monteur, Logistiek, Productie, Productieplanning
 
 | Kolom | Type | Verplicht | Omschrijving | Voorbeeld |
 | --- | --- | --- | --- | --- |
@@ -44,7 +44,7 @@ Gebruikt door: Montageplanning, Montage, Logistiek, Productie, Productieplanning
 
 `Bemet_Medewerkers.xlsx` · Personeel met afdeling, functie, manager en werkplek.
 
-Gebruikt door: Collega, Montageplanning, Productieplanning
+Gebruikt door: Medewerker, Montageplanning, Productieplanning
 
 | Kolom | Type | Verplicht | Omschrijving | Voorbeeld |
 | --- | --- | --- | --- | --- |
@@ -62,9 +62,9 @@ Gebruikt door: Collega, Montageplanning, Productieplanning
 
 ## Verlofsaldo
 
-`Bemet_Verlofsaldo.xlsx` · Verlofrecht en -opname per medewerker voor het lopende jaar.
+`Bemet_Verlofsaldo.xlsx` · Verlofrecht en -opname (vakantie, ADV en TVT) per medewerker voor het lopende jaar.
 
-Gebruikt door: Collega
+Gebruikt door: Medewerker
 
 | Kolom | Type | Verplicht | Omschrijving | Voorbeeld |
 | --- | --- | --- | --- | --- |
@@ -74,6 +74,10 @@ Gebruikt door: Collega
 | Opgenomen (u) | Getal | Ja | Al opgenomen uren | `152` |
 | Aangevraagd (u) | Getal | Nee | Goedgekeurd maar nog niet opgenomen | `16` |
 | Saldo (u) | Getal | Ja | Resterende uren | `48` |
+| ADV-recht (u) | Getal | Nee | ADV-uren voor dit jaar (leeg = geen ADV) | `52` |
+| ADV opgenomen (u) | Getal | Nee | Al opgenomen ADV-uren | `36` |
+| TVT opgebouwd (u) | Getal | Nee | Tijd-voor-tijd: overuren die als vrije tijd zijn opgebouwd (leeg = geen TVT) | `22,5` |
+| TVT opgenomen (u) | Getal | Nee | Al opgenomen TVT-uren | `8` |
 
 ## Productieorders
 
@@ -97,7 +101,7 @@ Gebruikt door: Productie, Productieplanning
 
 `Bemet_Calculatieregels.xlsx` · Calculatiedetails per project: materiaal, equipment en colli met gewicht en afmeting.
 
-Gebruikt door: Montage, Montageplanning, Logistiek
+Gebruikt door: Monteur, Montageplanning, Logistiek
 
 | Kolom | Type | Verplicht | Omschrijving | Voorbeeld |
 | --- | --- | --- | --- | --- |
@@ -117,7 +121,7 @@ Gebruikt door: Montage, Montageplanning, Logistiek
 
 `Bemet_Montageprojecten.xlsx` · Eén regel per montageproject: gewenste startdatum op locatie en de voorcalculatie voor werkuren en reisuren.
 
-Gebruikt door: Montageplanning, Montage
+Gebruikt door: Montageplanning, Monteur
 
 | Kolom | Type | Verplicht | Omschrijving | Voorbeeld |
 | --- | --- | --- | --- | --- |

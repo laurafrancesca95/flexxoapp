@@ -6,8 +6,8 @@ import { Home } from "../pages/Home";
 import { Login } from "../pages/Login";
 import { ModulePreview } from "../pages/ModulePreview";
 import { MontageplanningPage } from "../modules/montageplanning/MontageplanningPage";
-import { MontagePage } from "../modules/montage/MontagePage";
-import { CollegaPage } from "../modules/collega/CollegaPage";
+import { MonteurPage } from "../modules/monteur/MonteurPage";
+import { MedewerkerPage } from "../modules/medewerker/MedewerkerPage";
 import { Beheer } from "../pages/Beheer";
 import { Gegevens } from "../pages/Gegevens";
 import { Profiel } from "../pages/Profiel";
@@ -51,6 +51,12 @@ export function App() {
     ...(isTestMode ? [{ group: "Testomgeving" }, { id: "/gegevens", label: "Gegevens", icon: "file" as const, href: href("/gegevens"), tabLabel: "Gegevens" }] : []),
   ];
 
+  // Oude adressen van voor het hernoemen (Montage → Monteur, Collega → Medewerker) blijven werken.
+  const oud = /^\/(montage|collega)(?=\/|$)/.exec(path);
+  if (oud) {
+    navigate(path.replace(oud[0], oud[1] === "montage" ? "/monteur" : "/medewerker"));
+    return null;
+  }
   const seg = path.split("/")[1] ?? "";
   let title: string | undefined;
   let eyebrow: string | undefined;
@@ -62,9 +68,9 @@ export function App() {
     if (canSee(user.role, id)) {
       title = MODULES[id].label;
       eyebrow = "Module";
-      page = id === "montageplanning" ? <MontageplanningPage /> : id === "montage" ? <MontagePage path={path} /> : id === "collega" ? <CollegaPage path={path} /> : <ModulePreview id={id} />;
-      if (id === "montage") title = path.includes("/project/") ? "Orderinformatie" : path.includes("/uren") ? "Urenbriefje" : "Mijn week";
-      if (id === "collega") title = "Verlof";
+      page = id === "montageplanning" ? <MontageplanningPage /> : id === "monteur" ? <MonteurPage path={path} /> : id === "medewerker" ? <MedewerkerPage path={path} /> : <ModulePreview id={id} />;
+      if (id === "monteur") title = path.includes("/project/") ? "Orderinformatie" : path.includes("/uren") ? "Urenbriefje" : "Mijn week";
+      if (id === "medewerker") title = "Verlof";
     } else {
       title = MODULES[id].label;
       page = <Alert tone="warning" title="Geen toegang">Deze module hoort niet bij de rol {role.label.toLowerCase()}. <a href="#/">Terug naar het overzicht</a>.</Alert>;

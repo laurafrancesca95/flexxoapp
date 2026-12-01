@@ -11,7 +11,7 @@ import { weekVanMonteur, type Publicatie } from "../montageplanning/publicatie";
 import { usePlanning } from "../montageplanning/usePlanning";
 import { useDemoPlanning } from "../montageplanning/demo";
 import { UrenbriefjeKaart, UrenbriefjePage } from "./UrenbriefjePage";
-import "./montage.css";
+import "./monteur.css";
 
 const vandaag = () => dagVan(new Date());
 const datumLang = (d: Dag) => naarDate(d).toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
@@ -28,7 +28,7 @@ function useMonteur(monteurs: Medewerker[]) {
   return { pnr, eigen: !!eigen, setGekozen };
 }
 
-export function MontagePage({ path }: { path: string }) {
+export function MonteurPage({ path }: { path: string }) {
   const { data } = useSession();
   const planning = usePlanning();
   useDemoPlanning(planning);
@@ -50,7 +50,7 @@ export function MontagePage({ path }: { path: string }) {
     </label>
   );
 
-  if (path.startsWith("/montage/uren")) {
+  if (path.startsWith("/monteur/uren")) {
     return (
       <div className="mt">
         {kiezer}
@@ -168,7 +168,7 @@ function EqLijst({ eq }: { eq: Equipment[] }) {
 function OrderKaart({ i, d, p, groot, gewijzigd }: { i: Inzet; d: Dag; p?: Montageproject; groot?: boolean; gewijzigd?: boolean }) {
   const dag = i.dagen.find((x) => x.datum === d)!;
   const eq = i.equipment.filter((e) => !e.dag || e.dag === d);
-  const open = () => navigate(`/montage/project/${encodeURIComponent(i.projectnummer)}`);
+  const open = () => navigate(`/monteur/project/${encodeURIComponent(i.projectnummer)}`);
   return (
     <button type="button" className={`mt-order ${groot ? "is-groot" : ""}`} onClick={open} aria-label={`${p?.plaats ?? i.projectnummer}, ${dag.fase}. Open orderinformatie`}>
       <div className="mt-order-kop">
@@ -207,7 +207,7 @@ function ProjectDetail({ p, nr, pnr, publicaties, mensen }: { p?: Montageproject
   return (
     <div className="mt">
       <div>
-        <Button variant="quiet" onClick={() => (history.length > 1 ? history.back() : navigate("/montage"))}><span className="mt-terug"><Icon name="chevron-right" /></span>Terug naar mijn week</Button>
+        <Button variant="quiet" onClick={() => (history.length > 1 ? history.back() : navigate("/monteur"))}><span className="mt-terug"><Icon name="chevron-right" /></span>Terug naar mijn week</Button>
       </div>
       {!p ? (
         <Alert tone="warning" title="Project niet gevonden">{nr} staat niet (meer) in de export Montageprojecten.</Alert>

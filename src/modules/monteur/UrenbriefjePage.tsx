@@ -73,12 +73,12 @@ export function UrenbriefjePage({ path, pnr, publicaties, projecten }: {
   const zetDag = (k: number, d: Partial<BriefjeDag>) => bewaar({ ...br, dagen: br.dagen.map((x, j) => (j === k ? { ...x, ...d } : x)) });
   const zetBlok = (k: number, id: string, b: Partial<Tijdblok>) =>
     zetDag(k, { blokken: br.dagen[k].blokken.map((x) => (x.id === id ? { ...x, ...b, uitPlanning: false } : x)) });
-  const ga = (m: Dag) => navigate(`/montage/uren/${weekSleutel(m)}`);
+  const ga = (m: Dag) => navigate(`/monteur/uren/${weekSleutel(m)}`);
 
   return (
     <div className="mt ub">
       <div>
-        <Button variant="quiet" onClick={() => navigate("/montage")}><span className="mt-terug"><Icon name="chevron-right" /></span>Terug naar mijn week</Button>
+        <Button variant="quiet" onClick={() => navigate("/monteur")}><span className="mt-terug"><Icon name="chevron-right" /></span>Terug naar mijn week</Button>
       </div>
 
       <div className="mt-weekkop">
@@ -227,7 +227,7 @@ export function UrenbriefjeKaart({ week, pnr }: { week: string; pnr: string }) {
     store.get<Urenbriefje>(COLLECTIE).then((a) => setStatus(a.find((b) => b.id === `${week}|${pnr}`)?.status ?? "nieuw"));
   }, [week, pnr]);
   return (
-    <button type="button" className="mt-order ub-kaart" onClick={() => navigate(`/montage/uren/${week}`)}>
+    <button type="button" className="mt-order ub-kaart" onClick={() => navigate(`/monteur/uren/${week}`)}>
       <div className="mt-order-kop">
         <Icon name="clock" />
         <span className="mt-order-titel">Urenbriefje week {Number(week.slice(-2))}</span>

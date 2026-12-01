@@ -14,15 +14,15 @@ import {
 import { usePlanning, type Planning } from "./usePlanning";
 import { maakPublicatie, weekInhoud, wijzigingenSinds } from "./publicatie";
 import { useDemoPlanning } from "./demo";
-import { useVerlof } from "../collega/useVerlof";
-import { dagenKort, isWerkdag, soortDef, verlofPerMonteur } from "../collega/verlof";
+import { useVerlof } from "../medewerker/useVerlof";
+import { dagenKort, isWerkdag, soortDef, verlofPerMonteur } from "../medewerker/verlof";
 import "./montageplanning.css";
 
 type Ctx = {
   planning: Planning;
   projecten: Map<string, Montageproject>;
   mensen: Map<string, Medewerker>;
-  /** Verlof uit de module Collega in deze week, per monteur. */
+  /** Verlof uit de module Medewerker in deze week, per monteur. */
   verlof: ReturnType<typeof verlofPerMonteur>;
 };
 
@@ -102,7 +102,7 @@ export function MontageplanningPage() {
   const wijzigingen = wijzigingenSinds(publicatie, inhoud);
   const publiceer = async () => {
     await planning.publiceer(maakPublicatie(week, maandag, inhoud, publicatie, user?.name ?? "Planner"));
-    setMelding(`Week ${isoWeek(maandag).week} is gepubliceerd. De monteurs zien hun planning nu in de module Montage.`);
+    setMelding(`Week ${isoWeek(maandag).week} is gepubliceerd. De monteurs zien hun planning nu in de module Monteur.`);
   };
 
   // --- acties ---
@@ -548,7 +548,7 @@ function Legenda() {
       <span><span className="mp-eq is-open"><Icon name="clock" />Nog niet bevestigd</span></span>
       <span><span className="mp-tag">Vast</span> vast afgesproken met de klant</span>
       <span><span className="mp-tag is-voorstel">Voorstel</span> nog te accepteren</span>
-      <span><span className="mp-vl is-goedgekeurd">Verlof</span> goedgekeurd <span className="mp-vl is-aangevraagd">Verlof?</span> aangevraagd (uit Collega)</span>
+      <span><span className="mp-vl is-goedgekeurd">Verlof</span> goedgekeurd <span className="mp-vl is-aangevraagd">Verlof?</span> aangevraagd (uit Medewerker)</span>
       <span>★ bouwleider · sleep monteurs tussen teams, reserve en afwezig</span>
     </div>
   );
@@ -578,10 +578,10 @@ function TePlannen({ projecten, maandag, kies, onKies }: { projecten: Montagepro
         {groepen.filter(([, ps]) => ps.length).map(([titel, ps]) => (
           <section key={titel} className="mp-groep">
             <h3 className={`label ${titel === "Te laat" ? "is-danger" : ""}`}>{titel} <span className="fx-muted">({ps.length})</span></h3>
-            {ps.map((p) => (
+            {ps.map((p) => { const laat = Math.round((naarDate(vd).getTime() - naarDate(dagVan(p.gewensteStart)).getTime()) / 86400000); return (
               <article
                 key={p.projectnummer}
-                className={`mp-kaart ${kies === p.projectnummer ? "is-gekozen" : ""}`}
+                className={`mp-kaart ${laat > 0 ? "is-laat" : ""} ${kies === p.projectnummer ? "is-gekozen" : ""}`}
                 draggable
                 onDragStart={(e) => {
                   e.dataTransfer.setData(DT.project, p.projectnummer);
@@ -590,12 +590,13 @@ function TePlannen({ projecten, maandag, kies, onKies }: { projecten: Montagepro
               >
                 <div className="mp-kaart-kop">
                   <b>{p.land} · {p.plaats}</b>
+                  {laat > 0 && <span className="mp-tag is-laat">{laat === 1 ? "1 dag te laat" : `${laat} dagen te laat`}</span>}
                   {p.fix && <span className="mp-tag">Vast</span>}
                 </div>
                 <div className="body-sm">{p.omschrijving}</div>
                 <div className="caption fx-muted"><span className="fx-code">{p.projectnummer}</span> · {p.klant}</div>
                 <div className="mp-kaart-cijfers caption">
-                  <span title="Gewenste start: materiaal op locatie"><Icon name="calendar" />{datumLang(dagVan(p.gewensteStart))}</span>
+                  <span title="Gewenste start: materiaal op locatie" className={laat > 0 ? "is-laat" : ""}><Icon name="calendar" />{datumLang(dagVan(p.gewensteStart))}</span>
                   <span title="VC-uren werk"><Icon name="wrench" />{uren(p.vcUrenWerk)}</span>
                   <span title="VC-uren reis"><Icon name="truck" />{uren(p.vcUrenReis)}</span>
                 </div>
@@ -606,7 +607,7 @@ function TePlannen({ projecten, maandag, kies, onKies }: { projecten: Montagepro
                   </Button>
                 </div>
               </article>
-            ))}
+            ); })}
           </section>
         ))}
         {!lijst.length && <p className="body-sm fx-muted">Niets gevonden.</p>}
@@ -826,7 +827,7 @@ function FasenPaneel({ planning, onClose }: { planning: Planning; onClose(): voi
   );
 }
 
-/** Klein label op de monteurchip: verlof uit de module Collega in deze week. */
+/** Klein label op de monteurchip: verlof uit de module Medewerker in deze week. */
 function VerlofTag({ lijst }: { lijst?: ReturnType<typeof verlofPerMonteur> extends Map<string, infer V> ? V : never }) {
   if (!lijst?.length) return null;
   const goed = lijst.filter((x) => x.status === "goedgekeurd");

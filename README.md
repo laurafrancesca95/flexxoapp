@@ -10,7 +10,7 @@ Interne web-app voor planning, montage, logistiek, productie en personeelszaken.
 - **App-frame per apparaat** volgens het FlexxoApp-brandbook: tabbar onderaan op telefoon, navigatierail op tablet, zijbalk op desktop.
 - **Inloggen met een rol**: monteur, montageplanner, productiemedewerker, productieplanner, logistiek, medewerker of manager. De rol bepaalt welke modules je ziet.
 - **Data uit Excel** in het formaat van de automatische Bemet-exports (zie [docs/bemet-exports.md](docs/bemet-exports.md)).
-- **Zes modules** als voorproef: Montageplanning, Montage, Logistiek, Productie, Productieplanning en Collega. Ze worden één voor één uitgebouwd.
+- **Zes modules** als voorproef: Montageplanning, Monteur, Logistiek, Productie, Productieplanning en Medewerker. Ze worden één voor één uitgebouwd.
 
 ## Zelf draaien
 

@@ -1,4 +1,4 @@
-// Module Collega: verlofsaldo, verlof aanvragen, goedkeuren door de manager, advies van de planning
+// Module Medewerker: verlofsaldo, verlof aanvragen, goedkeuren door de manager, advies van de planning
 // voor monteurs en de export van goedgekeurd verlof naar Bemet.
 import { useMemo, useState, type ReactNode } from "react";
 import { Alert, Button, Icon, StatTile, StatusBadge } from "../../brand";
@@ -16,7 +16,7 @@ import {
 import { geplandOp, type Botsing } from "./planningCheck";
 import { useVerlof, type VerlofData } from "./useVerlof";
 import { BemetExport } from "./BemetExport";
-import "./collega.css";
+import "./medewerker.css";
 
 const vandaag = () => dagVan(new Date());
 const kort = (d: Dag) => naarDate(d).toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" });
@@ -29,7 +29,7 @@ const periode = (a: Pick<Verlofaanvraag, "van" | "tot" | "deel" | "uren">) => {
 };
 const STATUS_BADGE = { aangevraagd: "aangevraagd", goedgekeurd: "akkoord", afgewezen: "afgewezen", ingetrokken: "concept" } as const;
 
-export function CollegaPage({ path }: { path: string }) {
+export function MedewerkerPage({ path }: { path: string }) {
   const { user, data } = useSession();
   const verlof = useVerlof();
   const planning = usePlanning();
@@ -57,7 +57,7 @@ export function CollegaPage({ path }: { path: string }) {
   const actief = zichtbaar.some((t) => t.id === sub) ? sub : "";
   const ga = (id: string, m?: string) => {
     setMelding(m ?? null);
-    navigate(id ? `/collega/${id}` : "/collega");
+    navigate(id ? `/medewerker/${id}` : "/medewerker");
   };
 
   let inhoud: ReactNode;
@@ -72,7 +72,7 @@ export function CollegaPage({ path }: { path: string }) {
       {zichtbaar.length > 1 && (
         <nav className="cl-tabs" aria-label="Verlof">
           {zichtbaar.map((t) => (
-            <a key={t.id} href={href(t.id ? `/collega/${t.id}` : "/collega")} className={`cl-tab ${actief === t.id ? "is-actief" : ""}`} aria-current={actief === t.id ? "page" : undefined} onClick={() => setMelding(null)}>
+            <a key={t.id} href={href(t.id ? `/medewerker/${t.id}` : "/medewerker")} className={`cl-tab ${actief === t.id ? "is-actief" : ""}`} aria-current={actief === t.id ? "page" : undefined} onClick={() => setMelding(null)}>
               {t.label}
               {!!t.teller && <span className="cl-teller" aria-label={`${t.teller} open`}>{t.teller}</span>}
             </a>

@@ -3,8 +3,8 @@ import type { Medewerker, Verlofsaldo } from "../src/core/data/exports";
 import {
   VERLOFDAG_UREN, bemetRegels, berekenSaldo, berekenUren, dagenKort, feestdagen, managerVan, pasen, saldoNa, verlofPerMonteur,
   type ManagerKoppeling, type Verlofaanvraag,
-} from "../src/modules/collega/verlof";
-import { geplandOp } from "../src/modules/collega/planningCheck";
+} from "../src/modules/medewerker/verlof";
+import { geplandOp } from "../src/modules/medewerker/planningCheck";
 import type { Inzet, TeamWeek } from "../src/modules/montageplanning/model";
 
 const aanvraag = (x: Partial<Verlofaanvraag>): Verlofaanvraag => {

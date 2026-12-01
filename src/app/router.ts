@@ -1,4 +1,4 @@
-// Eenvoudige hash-router (#/collega). Werkt op elke statische host zonder serverinstellingen.
+// Eenvoudige hash-router (#/medewerker). Werkt op elke statische host zonder serverinstellingen.
 import { useEffect, useState } from "react";
 
 export function currentPath() {
